@@ -1,0 +1,141 @@
+{
+  "identity": {
+    "id": "risk-exposure-history",
+    "name": "Risk Exposure History",
+    "version": "v1",
+    "owner": "enterprise-counterparty-risk"
+  },
+  "discovery": {
+    "description": "Retrieves and compares archived daily gross and net current credit exposure snapshots, collateral balances, and limit utilization over months or quarters. Explains dated changes using stored attribution fields. Historical trend reporting only; cannot recalculate a new exposure measure, provide current intraday positions, or forecast credit losses.",
+    "skills": [
+      "historical exposure trend analysis",
+      "archived limit utilization comparison",
+      "dated collateral balance reporting"
+    ],
+    "example_queries": [
+      "How did archived net exposure change over the previous quarter?",
+      "Compare daily limit utilization across last year's month ends."
+    ],
+    "capabilities": [
+      {
+        "id": "risk-exposure-history.cap-1",
+        "statement": "retrieves and compares gross and net current exposure, collateral balances, and limit utilization over months or quarters",
+        "kind": "action",
+        "actions": [
+          "retrieve",
+          "compare"
+        ],
+        "object": "and compares gross and net current exposure, collateral balances, and limit utilization over months or quarters",
+        "conflict": null
+      },
+      {
+        "id": "risk-exposure-history.cap-2",
+        "statement": "explains dated changes using stored attribution fields",
+        "kind": "action",
+        "actions": [
+          "explain"
+        ],
+        "object": "dated changes using stored attribution fields",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "a counterparty or portfolio and a historical date range",
+    "output_format": "a dated trend with stored attribution of the changes",
+    "scope": {
+      "time": [
+        "historical"
+      ],
+      "covers": [
+        "archived daily gross/net exposure, collateral balances, limit utilisation"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-risk-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_RISK_EXPOSURE_HISTORY",
+      "owner": "enterprise-counterparty-risk",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-risk-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/risk-exposure-history",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "credit-risk:Retrieve",
+            "credit-risk:Compare",
+            "credit-risk:Explain"
+          ],
+          "Resource": [
+            "dtcc:credit-risk:exposure-snapshots/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

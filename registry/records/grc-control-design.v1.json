@@ -1,0 +1,129 @@
+{
+  "identity": {
+    "id": "grc-control-design",
+    "name": "GRC Control Design",
+    "version": "v1",
+    "owner": "enterprise-assurance"
+  },
+  "discovery": {
+    "description": "Assesses whether documented synthetic controls are designed adequately to address their linked risks, reviewing control objective, frequency, owner, and evidence requirements. Design review only. Does not test evidence samples or operating effectiveness, or track audit issues.",
+    "skills": [
+      "control design adequacy assessment",
+      "control objective and risk alignment review",
+      "design gap identification"
+    ],
+    "example_queries": [
+      "Is this reconciliation control designed well enough to catch late breaks?",
+      "Review whether the vendor onboarding control has a clear owner and frequency."
+    ],
+    "capabilities": [
+      {
+        "id": "grc-control-design.cap-1",
+        "statement": "assesses whether documented controls are designed adequately for their linked risks: objective, frequency, owner and evidence requirements",
+        "kind": "action",
+        "actions": [
+          "assess"
+        ],
+        "object": "whether documented controls are designed adequately for their linked risks: objective, frequency, owner and evidence requirements",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "the control documentation and the linked risk",
+    "output_format": "design assessment with identified gaps",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "control design adequacy: objective, owner, frequency, evidence"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-grc-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_GRC_CONTROL_DESIGN",
+      "owner": "enterprise-assurance",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-grc-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/grc-control-design",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "grc:Assess",
+            "grc:Explain"
+          ],
+          "Resource": [
+            "dtcc:grc:control-library/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

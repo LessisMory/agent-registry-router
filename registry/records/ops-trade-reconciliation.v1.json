@@ -1,0 +1,142 @@
+{
+  "identity": {
+    "id": "ops-trade-reconciliation",
+    "name": "Ops Trade Reconciliation",
+    "version": "v1",
+    "owner": "enterprise-settlement-ops"
+  },
+  "discovery": {
+    "description": "Reconciles synthetic internal trade records against counterparty confirmations and clearing reports. Matches trades on economic fields, lists unmatched or partially matched trades, and reports the field-level discrepancies such as quantity, price, or settlement date. Does not explain why a delivery failed at the depository or investigate root causes across systems.",
+    "skills": [
+      "trade matching against confirmations",
+      "field-level break reporting",
+      "unmatched trade listing"
+    ],
+    "example_queries": [
+      "Match today's booked trades with the counterparty confirmations and list the breaks.",
+      "Which trades differ on quantity between our blotter and the clearing report?"
+    ],
+    "capabilities": [
+      {
+        "id": "ops-trade-reconciliation.cap-1",
+        "statement": "matches internal trade records against counterparty confirmations and clearing reports on economic fields",
+        "kind": "action",
+        "actions": [
+          "reconcile"
+        ],
+        "object": "internal trade records against counterparty confirmations and clearing reports on economic fields",
+        "conflict": null
+      },
+      {
+        "id": "ops-trade-reconciliation.cap-2",
+        "statement": "lists unmatched and partially matched trades",
+        "kind": "action",
+        "actions": [
+          "list"
+        ],
+        "object": "unmatched and partially matched trades",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "internal trade records plus confirmations or a clearing report for the same date range",
+    "output_format": "matched and unmatched trade lists with field-level differences (quantity, price, settlement date)",
+    "scope": {
+      "time": [
+        "historical",
+        "current"
+      ],
+      "covers": [
+        "internal trades vs confirmations and clearing reports",
+        "field-level breaks"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-ops-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_OPS_TRADE_RECONCILIATION",
+      "owner": "enterprise-settlement-ops",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-ops-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/ops-trade-reconciliation",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "settlement:Reconcile",
+            "settlement:Compare",
+            "settlement:List"
+          ],
+          "Resource": [
+            "dtcc:settlement:trade-confirmations/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

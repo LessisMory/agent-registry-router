@@ -1,0 +1,135 @@
+{
+  "identity": {
+    "id": "grc-risk-assessment",
+    "name": "GRC Risk Assessment",
+    "version": "v1",
+    "owner": "enterprise-grc"
+  },
+  "discovery": {
+    "description": "Facilitates synthetic risk and control self-assessments for a business unit: records inherent risk ratings, control ratings, and residual risk, and compares them with the prior cycle. Does not test controls, interpret policies, or map regulations.",
+    "skills": [
+      "risk and control self-assessment",
+      "residual risk rating",
+      "assessment cycle comparison"
+    ],
+    "example_queries": [
+      "Record this year's self-assessment ratings for the payments team.",
+      "How did residual risk for operations change since the last assessment cycle?"
+    ],
+    "capabilities": [
+      {
+        "id": "grc-risk-assessment.cap-1",
+        "statement": "records risk and control self-assessment inputs for a business unit (inherent risk, control ratings, residual risk) and compares with the prior cycle",
+        "kind": "action",
+        "actions": [
+          "record",
+          "compare"
+        ],
+        "object": "risk and control self-assessment inputs for a business unit (inherent risk, control ratings, residual risk) and compares with the prior cycle",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "business unit, assessment cycle, and the ratings to record or compare",
+    "output_format": "recorded ratings and cycle-over-cycle comparison",
+    "scope": {
+      "time": [
+        "historical",
+        "current"
+      ],
+      "covers": [
+        "RCSA inherent/control/residual ratings for a business unit",
+        "cycle-over-cycle comparison"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-grc-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_GRC_RISK_ASSESSMENT",
+      "owner": "enterprise-grc",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-grc-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/grc-risk-assessment",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "grc:Record",
+            "grc:Retrieve",
+            "grc:Compare"
+          ],
+          "Resource": [
+            "dtcc:grc:rcsa-register/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    },
+    "human_approval_required": [
+      "sign-off of final residual ratings"
+    ]
+  }
+}

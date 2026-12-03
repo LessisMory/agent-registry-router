@@ -1,0 +1,141 @@
+{
+  "identity": {
+    "id": "ops-position-reconciliation",
+    "name": "Ops Position Reconciliation",
+    "version": "v1",
+    "owner": "enterprise-settlement-ops"
+  },
+  "discovery": {
+    "description": "Reconciles synthetic internal securities holdings against custodian and depository position statements by account and security. Reports quantity differences and the trades or corporate events that explain them. Covers settled positions only. Does not reconcile cash, match individual trade confirmations, or calculate corporate action entitlements.",
+    "skills": [
+      "custody position reconciliation",
+      "security quantity difference reporting",
+      "position break explanation"
+    ],
+    "example_queries": [
+      "Compare our settled holdings with the custodian statement for account 4471.",
+      "Which securities show a quantity difference against the depository position report?"
+    ],
+    "capabilities": [
+      {
+        "id": "ops-position-reconciliation.cap-1",
+        "statement": "reconciles settled internal securities holdings against custodian and depository position statements by account and security",
+        "kind": "action",
+        "actions": [
+          "reconcile"
+        ],
+        "object": "settled internal securities holdings against custodian and depository position statements by account and security",
+        "conflict": null
+      },
+      {
+        "id": "ops-position-reconciliation.cap-2",
+        "statement": "explains differences with trades or corporate events",
+        "kind": "action",
+        "actions": [
+          "explain"
+        ],
+        "object": "differences with trades or corporate events",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "internal holdings and a custodian or depository position statement for an account and date",
+    "output_format": "quantity differences by security with the trades or events that explain them",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "settled holdings vs custodian/depository positions",
+        "explaining quantity differences"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-ops-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_OPS_POSITION_RECONCILIATION",
+      "owner": "enterprise-settlement-ops",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-ops-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/ops-position-reconciliation",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "settlement:Reconcile",
+            "settlement:Compare",
+            "settlement:Explain"
+          ],
+          "Resource": [
+            "dtcc:settlement:custody-positions/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

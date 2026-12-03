@@ -1,0 +1,131 @@
+{
+  "identity": {
+    "id": "ops-trade-affirmation",
+    "name": "Ops Trade Affirmation",
+    "version": "v1",
+    "owner": "enterprise-settlement-ops"
+  },
+  "discovery": {
+    "description": "Reports synthetic post-trade affirmation and confirmation status for institutional trades against the same-day affirmation deadline. Lists unaffirmed trades, the responsible party, and time remaining. Status reporting only. Does not match trade economics in detail, investigate breaks, or affirm trades on anyone's behalf.",
+    "skills": [
+      "affirmation status reporting",
+      "same-day affirmation deadline tracking",
+      "unaffirmed trade listing"
+    ],
+    "example_queries": [
+      "Which institutional trades are still unaffirmed ahead of the deadline?",
+      "Show the affirmation rate for yesterday's allocations."
+    ],
+    "capabilities": [
+      {
+        "id": "ops-trade-affirmation.cap-1",
+        "statement": "reports post-trade affirmation and confirmation status for institutional trades against the same-day affirmation deadline",
+        "kind": "action",
+        "actions": [
+          "retrieve"
+        ],
+        "object": "post-trade affirmation and confirmation status for institutional trades against the same-day affirmation deadline",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "a trade date or allocation batch, and optionally a counterparty or investment manager",
+    "output_format": "unaffirmed trades with the responsible party and time remaining; affirmation rate",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "affirmation/confirmation status vs same-day deadline",
+        "affirmation rate"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-ops-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_OPS_TRADE_AFFIRMATION",
+      "owner": "enterprise-settlement-ops",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-ops-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/ops-trade-affirmation",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "settlement:Retrieve",
+            "settlement:List",
+            "settlement:Monitor"
+          ],
+          "Resource": [
+            "dtcc:settlement:affirmation-status/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

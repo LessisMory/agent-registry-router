@@ -1,0 +1,30 @@
+{
+  "processes": [
+    {
+      "process_id": "PROC-OFAC-01",
+      "name": "OFAC Screening Process",
+      "description": "Screens transactions and counterparties against sanctions requirements and escalates potential matches for review.",
+      "owner": "Compliance Operations",
+      "status": "active",
+      "upstream_processes": [
+        "Transaction Intake"
+      ],
+      "downstream_processes": [
+        "Sanctions Exception Review"
+      ]
+    },
+    {
+      "process_id": "PROC-KYC-01",
+      "name": "Customer Due Diligence Process",
+      "description": "Performs customer due diligence and periodic KYC review.",
+      "owner": "Client Compliance",
+      "status": "active",
+      "upstream_processes": [
+        "Client Onboarding"
+      ],
+      "downstream_processes": [
+        "Periodic KYC Review"
+      ]
+    }
+  ]
+}

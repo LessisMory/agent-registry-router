@@ -1,0 +1,139 @@
+{
+  "identity": {
+    "id": "grc-policy-interpretation",
+    "name": "GRC Policy Interpretation",
+    "version": "v1",
+    "owner": "enterprise-compliance"
+  },
+  "discovery": {
+    "description": "Interprets approved internal policy and procedure text from a versioned synthetic Navex library. Explains obligations, exceptions, and applicability to a stated business scenario with policy citations. Supports current and superseded policy versions when dated. Cannot test operating effectiveness, grant exceptions, give legal advice, or interpret external regulations absent from the library.",
+    "skills": [
+      "internal policy obligation interpretation",
+      "policy version and exception guidance",
+      "procedure applicability analysis"
+    ],
+    "example_queries": [
+      "Does our access policy permit a temporary emergency account?",
+      "Explain the annual certification requirement in the records policy."
+    ],
+    "capabilities": [
+      {
+        "id": "grc-policy-interpretation.cap-1",
+        "statement": "explains obligations, exceptions, and applicability to a stated business scenario with policy citations",
+        "kind": "action",
+        "actions": [
+          "explain"
+        ],
+        "object": "obligations, exceptions, and applicability to a stated business scenario with policy citations",
+        "conflict": null
+      },
+      {
+        "id": "grc-policy-interpretation.cap-2",
+        "statement": "handles current and superseded versions when a date is given",
+        "kind": "property",
+        "actions": [],
+        "object": "current and superseded versions when a date is given",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "a business scenario or question, and optionally a policy name and effective date",
+    "output_format": "an interpretation with cited policy sections and version",
+    "scope": {
+      "time": [
+        "historical",
+        "current"
+      ],
+      "covers": [
+        "internal policy obligations and exceptions applied to a scenario",
+        "current and superseded versions"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-grc-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_GRC_POLICY_INTERPRETATION",
+      "owner": "enterprise-compliance",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-grc-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/grc-policy-interpretation",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "grc:Explain",
+            "grc:Retrieve"
+          ],
+          "Resource": [
+            "dtcc:grc:policy-library/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

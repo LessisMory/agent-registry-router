@@ -1,0 +1,128 @@
+{
+  "identity": {
+    "id": "data-order-book-depth",
+    "name": "Data Order Book Depth",
+    "version": "v1",
+    "owner": "enterprise-market-data"
+  },
+  "discovery": {
+    "description": "Retrieves a synthetic current full-depth order book for supported equities, listing price levels and resting size on each side beyond the best bid and ask. Snapshot only. Does not provide last trade history, daily prices, or execute orders.",
+    "skills": [
+      "full-depth order book snapshot",
+      "price level size retrieval",
+      "book imbalance view"
+    ],
+    "example_queries": [
+      "Show all bid and ask levels for this stock right now.",
+      "How much size rests within ten cents of the best offer?"
+    ],
+    "capabilities": [
+      {
+        "id": "data-order-book-depth.cap-1",
+        "statement": "retrieves a current full-depth order book snapshot with price levels and resting size on each side beyond the best bid and ask",
+        "kind": "action",
+        "actions": [
+          "retrieve"
+        ],
+        "object": "a current full-depth order book snapshot with price levels and resting size on each side beyond the best bid and ask",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "an equity identifier and optionally the number of levels",
+    "output_format": "bid and ask levels with size at the snapshot time",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "full-depth order book snapshot for listed equities"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-market-operator"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_DATA_ORDER_BOOK_DEPTH",
+      "owner": "enterprise-market-data",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-market-operator"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/data-order-book-depth",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "mktdata:Retrieve"
+          ],
+          "Resource": [
+            "dtcc:mktdata:order-book-feed/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

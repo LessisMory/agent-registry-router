@@ -1,0 +1,145 @@
+{
+  "identity": {
+    "id": "grc-operational-incidents",
+    "name": "GRC Operational Incidents",
+    "version": "v1",
+    "owner": "enterprise-grc"
+  },
+  "discovery": {
+    "description": "Records and retrieves synthetic operational risk incidents and loss events, including date, business line, loss amount, cause category, and recovery. Summarises loss trends by category. Does not investigate live system breaks, track audit findings, or test controls.",
+    "skills": [
+      "operational loss event recording",
+      "incident cause categorisation",
+      "loss trend summary"
+    ],
+    "example_queries": [
+      "Log an operational loss from a mistaken wire with these details.",
+      "Summarise operational losses by cause category for the last year."
+    ],
+    "capabilities": [
+      {
+        "id": "grc-operational-incidents.cap-1",
+        "statement": "records and retrieves operational risk incidents and loss events (date, business line, loss amount, cause category, recovery)",
+        "kind": "action",
+        "actions": [
+          "record",
+          "retrieve"
+        ],
+        "object": "and retrieves operational risk incidents and loss events (date, business line, loss amount, cause category, recovery)",
+        "conflict": null
+      },
+      {
+        "id": "grc-operational-incidents.cap-2",
+        "statement": "summarises loss trends",
+        "kind": "action",
+        "actions": [
+          "compare"
+        ],
+        "object": "loss trends",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "incident details to record, or a filter (period, business line, cause) to retrieve",
+    "output_format": "incident record, or loss summary by category",
+    "scope": {
+      "time": [
+        "historical"
+      ],
+      "covers": [
+        "operational loss events: date, business line, amount, cause, recovery",
+        "loss trends"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-grc-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_GRC_OPERATIONAL_INCIDENTS",
+      "owner": "enterprise-grc",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-grc-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/grc-operational-incidents",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "grc:Record",
+            "grc:Retrieve",
+            "grc:List",
+            "grc:Compare"
+          ],
+          "Resource": [
+            "dtcc:grc:loss-event-register/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    },
+    "human_approval_required": [
+      "editing a recorded loss amount after submission"
+    ]
+  }
+}

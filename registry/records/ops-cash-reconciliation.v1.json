@@ -1,0 +1,141 @@
+{
+  "identity": {
+    "id": "ops-cash-reconciliation",
+    "name": "Ops Cash Reconciliation",
+    "version": "v1",
+    "owner": "enterprise-settlement-ops"
+  },
+  "discovery": {
+    "description": "Reconciles synthetic expected cash movements against nostro and custodian cash statements by currency and value date. Reports unmatched cash items, ageing, and amount differences. Covers cash only, not securities positions or trade economics. Does not release payments or post adjusting entries.",
+    "skills": [
+      "nostro cash statement reconciliation",
+      "unmatched cash item ageing",
+      "value date cash difference reporting"
+    ],
+    "example_queries": [
+      "Reconcile expected EUR receipts against the nostro statement for value today.",
+      "List cash breaks older than five days by currency."
+    ],
+    "capabilities": [
+      {
+        "id": "ops-cash-reconciliation.cap-1",
+        "statement": "reconciles expected cash movements against nostro and custodian cash statements by currency and value date",
+        "kind": "action",
+        "actions": [
+          "reconcile"
+        ],
+        "object": "expected cash movements against nostro and custodian cash statements by currency and value date",
+        "conflict": null
+      },
+      {
+        "id": "ops-cash-reconciliation.cap-2",
+        "statement": "reports ageing",
+        "kind": "action",
+        "actions": [
+          "list"
+        ],
+        "object": "ageing",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "expected cash movements and cash statements for a currency and value date",
+    "output_format": "unmatched cash items with amount differences and age",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "expected cash vs nostro/custodian statements by currency and value date",
+        "ageing"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-ops-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_OPS_CASH_RECONCILIATION",
+      "owner": "enterprise-settlement-ops",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-ops-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/ops-cash-reconciliation",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "settlement:Reconcile",
+            "settlement:List",
+            "settlement:Monitor"
+          ],
+          "Resource": [
+            "dtcc:settlement:nostro-statements/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

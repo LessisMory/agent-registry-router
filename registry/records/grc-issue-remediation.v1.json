@@ -1,0 +1,143 @@
+{
+  "identity": {
+    "id": "grc-issue-remediation",
+    "name": "GRC Issue Remediation",
+    "version": "v1",
+    "owner": "enterprise-assurance"
+  },
+  "discovery": {
+    "description": "Tracks synthetic audit findings and control deficiencies from an Archer issue register. Retrieves action owners, due dates, overdue milestones, and remediation status; checks submitted closure packages for required items. Does not independently retest controls or approve issue closure, change due dates, or interpret policies.",
+    "skills": [
+      "audit issue status tracking",
+      "remediation milestone monitoring",
+      "closure package completeness checks"
+    ],
+    "example_queries": [
+      "Which audit findings are overdue for remediation?",
+      "What evidence is still missing from issue A-204's closure package?"
+    ],
+    "capabilities": [
+      {
+        "id": "grc-issue-remediation.cap-1",
+        "statement": "retrieves action owners, due dates, overdue milestones, and remediation status",
+        "kind": "action",
+        "actions": [
+          "retrieve"
+        ],
+        "object": "action owners, due dates, overdue milestones, and remediation status",
+        "conflict": null
+      },
+      {
+        "id": "grc-issue-remediation.cap-2",
+        "statement": "checks submitted closure packages for required items",
+        "kind": "action",
+        "actions": [
+          "assess"
+        ],
+        "object": "submitted closure packages for required items",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "an issue identifier, or a filter such as owner, status, or due date",
+    "output_format": "issue status, milestones, and a list of missing closure items",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "audit findings and deficiencies",
+        "action owners, due dates, overdue milestones",
+        "closure package completeness"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-grc-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_GRC_ISSUE_REMEDIATION",
+      "owner": "enterprise-assurance",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-grc-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/grc-issue-remediation",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "grc:Retrieve",
+            "grc:List",
+            "grc:Monitor",
+            "grc:Assess"
+          ],
+          "Resource": [
+            "dtcc:grc:issue-register/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

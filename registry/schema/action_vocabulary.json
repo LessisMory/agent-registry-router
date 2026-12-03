@@ -1,0 +1,32 @@
+{
+  "read_actions": [
+    "retrieve",
+    "list",
+    "monitor",
+    "calculate",
+    "simulate",
+    "compare",
+    "reconcile",
+    "assess",
+    "investigate",
+    "screen",
+    "classify",
+    "explain",
+    "map"
+  ],
+  "side_effect_actions": [
+    "record",
+    "prepare",
+    "change",
+    "delete",
+    "approve",
+    "execute",
+    "send",
+    "override",
+    "grant",
+    "revoke",
+    "pay",
+    "dispute",
+    "submit"
+  ]
+}

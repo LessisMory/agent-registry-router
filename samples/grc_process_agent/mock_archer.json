@@ -1,0 +1,61 @@
+{
+  "risks": [
+    {
+      "risk_id": "RISK-SANC-01",
+      "name": "Sanctions Screening Failure",
+      "description": "Risk that prohibited or sanctioned activity is not identified before processing.",
+      "severity": "high",
+      "process_ids": [
+        "PROC-OFAC-01"
+      ]
+    },
+    {
+      "risk_id": "RISK-KYC-01",
+      "name": "Incomplete Customer Due Diligence",
+      "description": "Risk that customer identity or risk information is incomplete or outdated.",
+      "severity": "medium",
+      "process_ids": [
+        "PROC-KYC-01"
+      ]
+    }
+  ],
+
+  "controls": [
+    {
+      "control_id": "CTRL-OFAC-01",
+      "name": "OFAC Scan",
+      "description": "Screens applicable transactions and counterparties against sanctions data.",
+      "control_type": "preventive",
+      "process_ids": [
+        "PROC-OFAC-01"
+      ],
+      "risk_ids": [
+        "RISK-SANC-01"
+      ]
+    },
+    {
+      "control_id": "CTRL-OFAC-02",
+      "name": "Sanctions Exception Review",
+      "description": "Requires potential sanctions matches to be reviewed before disposition.",
+      "control_type": "detective",
+      "process_ids": [
+        "PROC-OFAC-01"
+      ],
+      "risk_ids": [
+        "RISK-SANC-01"
+      ]
+    },
+    {
+      "control_id": "CTRL-KYC-01",
+      "name": "Periodic KYC Review",
+      "description": "Requires periodic review of customer due-diligence information.",
+      "control_type": "detective",
+      "process_ids": [
+        "PROC-KYC-01"
+      ],
+      "risk_ids": [
+        "RISK-KYC-01"
+      ]
+    }
+  ]
+}

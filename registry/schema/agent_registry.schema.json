@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dtcc.example/schemas/agent-registry-v3.schema.json",
+  "title": "DTCC standardized agent registry v3",
+  "type": "object",
+  "required": ["schema_version", "identity", "discovery", "lifecycle", "access", "constraints", "binding", "export"],
+  "properties": {
+    "schema_version": {"const": "3.0"},
+    "identity": {
+      "type": "object",
+      "required": ["id", "name", "version"]
+    },
+    "discovery": {
+      "type": "object",
+      "required": ["description", "skills", "example_queries", "capabilities", "scope", "input_requirements", "output_format"],
+      "properties": {
+        "skills": {"type": "array", "items": {"type": "string"}},
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "statement", "kind", "actions", "object", "conflict"]
+          }
+        },
+        "scope": {"type": "object", "required": ["time", "covers"]}
+      },
+      "not": {"required": ["constraints"]}
+    },
+    "constraints": {
+      "type": "object",
+      "required": ["schema", "execution_identity", "invocation_policy", "permissions_policy"],
+      "properties": {
+        "schema": {"const": "iam-style-v1"},
+        "invocation_policy": {"type": "object", "required": ["Version", "Statement"]},
+        "permissions_policy": {"type": "object", "required": ["Version", "Statement"]}
+      }
+    }
+  }
+}

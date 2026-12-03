@@ -1,0 +1,139 @@
+{
+  "identity": {
+    "id": "risk-borrower-scorecard",
+    "name": "Risk Borrower Scorecard",
+    "version": "v1",
+    "owner": "enterprise-lending-risk"
+  },
+  "discovery": {
+    "description": "Calculates indicative synthetic corporate borrower risk grades using a fixed approved scorecard and supplied financial ratios, payment history, and leverage. Explains score contributions and missing inputs. Covers lending borrowers rather than derivatives counterparties. Cannot approve or decline a loan, alter the scorecard, or aggregate trading exposure.",
+    "skills": [
+      "corporate borrower scorecard calculation",
+      "financial ratio risk grading",
+      "score contribution explanation"
+    ],
+    "example_queries": [
+      "Grade this corporate borrower using the approved scorecard and these ratios.",
+      "Explain how leverage contributes to the borrower's risk grade."
+    ],
+    "capabilities": [
+      {
+        "id": "risk-borrower-scorecard.cap-1",
+        "statement": "grades a borrower from supplied financial ratios, payment history, and leverage",
+        "kind": "action",
+        "actions": [
+          "calculate"
+        ],
+        "object": "a borrower from supplied financial ratios, payment history, and leverage",
+        "conflict": null
+      },
+      {
+        "id": "risk-borrower-scorecard.cap-2",
+        "statement": "explains score contributions and missing inputs",
+        "kind": "action",
+        "actions": [
+          "explain"
+        ],
+        "object": "score contributions and missing inputs",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "borrower financial ratios, payment history, and leverage figures",
+    "output_format": "an indicative grade with contribution by factor and a list of missing inputs",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "indicative grades for corporate lending borrowers from supplied ratios"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-credit-officer"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_RISK_BORROWER_SCORECARD",
+      "owner": "enterprise-lending-risk",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-credit-officer"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/risk-borrower-scorecard",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "credit-risk:Calculate",
+            "credit-risk:Explain"
+          ],
+          "Resource": [
+            "dtcc:credit-risk:borrower-financials/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

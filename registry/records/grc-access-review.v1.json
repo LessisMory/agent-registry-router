@@ -1,0 +1,141 @@
+{
+  "identity": {
+    "id": "grc-access-review",
+    "name": "GRC Access Review",
+    "version": "v1",
+    "owner": "enterprise-assurance"
+  },
+  "discovery": {
+    "description": "Runs synthetic periodic user access reviews: compares current system entitlements with role definitions and manager attestations, and lists excessive or orphaned access to revoke. Does not test other control types, approve access requests, or interpret policy.",
+    "skills": [
+      "user access entitlement review",
+      "orphaned account detection",
+      "access attestation reconciliation"
+    ],
+    "example_queries": [
+      "Which accounts in the payments system have access beyond their role?",
+      "List leavers who still hold active entitlements."
+    ],
+    "capabilities": [
+      {
+        "id": "grc-access-review.cap-1",
+        "statement": "runs periodic user access reviews: compares current entitlements with role definitions and manager attestations",
+        "kind": "action",
+        "actions": [
+          "assess"
+        ],
+        "object": "periodic user access reviews: compares current entitlements with role definitions and manager attestations",
+        "conflict": null
+      },
+      {
+        "id": "grc-access-review.cap-2",
+        "statement": "lists excessive or orphaned access to revoke",
+        "kind": "action",
+        "actions": [
+          "list"
+        ],
+        "object": "excessive or orphaned access to revoke",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "system entitlements, role definitions, and attestations",
+    "output_format": "list of excessive or orphaned access with reasons",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "entitlements vs role definitions and attestations",
+        "excessive or orphaned access"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-grc-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_GRC_ACCESS_REVIEW",
+      "owner": "enterprise-assurance",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-grc-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/grc-access-review",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "grc:Compare",
+            "grc:List",
+            "grc:Assess"
+          ],
+          "Resource": [
+            "dtcc:grc:entitlement-snapshots/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

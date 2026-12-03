@@ -1,0 +1,143 @@
+{
+  "identity": {
+    "id": "risk-limit-administration",
+    "name": "Risk Limit Administration",
+    "version": "v1",
+    "owner": "enterprise-counterparty-risk"
+  },
+  "discovery": {
+    "description": "Maintains synthetic counterparty credit limit records: shows approved limit amounts, expiry dates, and approval history, and prepares limit change requests for an approver. Does not monitor live utilisation, approve changes itself, or calculate exposure.",
+    "skills": [
+      "credit limit record lookup",
+      "limit expiry tracking",
+      "limit change request preparation"
+    ],
+    "example_queries": [
+      "When does the approved limit for this hedge fund expire?",
+      "Draft a request to raise the settlement limit for this bank."
+    ],
+    "capabilities": [
+      {
+        "id": "risk-limit-administration.cap-1",
+        "statement": "shows approved counterparty credit limit amounts, expiry dates and approval history",
+        "kind": "action",
+        "actions": [
+          "retrieve"
+        ],
+        "object": "approved counterparty credit limit amounts, expiry dates and approval history",
+        "conflict": null
+      },
+      {
+        "id": "risk-limit-administration.cap-2",
+        "statement": "prepares limit change requests for an approver",
+        "kind": "action",
+        "actions": [
+          "prepare"
+        ],
+        "object": "limit change requests for an approver",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "a counterparty, and for a change request the proposed amount and justification",
+    "output_format": "limit record with expiry and approval history, or a drafted change request",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "approved counterparty limit records, expiries, approval history",
+        "drafting limit change requests"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-credit-officer"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_RISK_LIMIT_ADMINISTRATION",
+      "owner": "enterprise-counterparty-risk",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-credit-officer"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/risk-limit-administration",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "credit-risk:Retrieve",
+            "credit-risk:List",
+            "credit-risk:Prepare"
+          ],
+          "Resource": [
+            "dtcc:credit-risk:credit-limit-records/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    },
+    "human_approval_required": [
+      "submitting a drafted limit change to the approver"
+    ]
+  }
+}

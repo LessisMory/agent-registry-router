@@ -1,0 +1,58 @@
+{
+  "family": "dtcc-settlement-ops-agent",
+  "networkMode": "awsvpc",
+
+  "requiresCompatibilities": [
+    "FARGATE"
+  ],
+
+  "cpu": "256",
+  "memory": "512",
+
+  "runtimePlatform": {
+    "operatingSystemFamily": "LINUX",
+    "cpuArchitecture": "ARM64"
+  },
+
+  "executionRoleArn": "arn:aws:iam::123456789012:role/dtcc-settlement-ecs-execution-role",
+
+  "taskRoleArn": "arn:aws:iam::123456789012:role/dtcc-settlement-agent-task-role",
+
+  "containerDefinitions": [
+    {
+      "name": "settlement-ops-agent",
+
+      "image": "123456789012.dkr.ecr.us-east-2.amazonaws.com/grc-process-agent:v1",
+
+      "essential": true,
+
+      "portMappings": [
+        {
+          "containerPort": 8000,
+          "hostPort": 8000,
+          "protocol": "tcp"
+        }
+      ],
+
+      "environment": [
+        {
+          "name": "AWS_REGION",
+          "value": "us-east-2"
+        },
+        {
+          "name": "BEDROCK_MODEL_ID",
+          "value": "global.anthropic.claude-opus-5"
+        }
+      ],
+
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/settlement-ops-agent",
+          "awslogs-region": "us-east-2",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}

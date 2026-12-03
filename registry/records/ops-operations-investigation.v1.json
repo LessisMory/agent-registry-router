@@ -1,0 +1,141 @@
+{
+  "identity": {
+    "id": "ops-operations-investigation",
+    "name": "Ops Operations Investigation",
+    "version": "v1",
+    "owner": "enterprise-settlement-ops"
+  },
+  "discovery": {
+    "description": "Investigates synthetic operational breaks and anomalies across booking, confirmation, and settlement systems. Builds a timeline of events from supplied system logs and break records, identifies the most likely root cause, and names the owning team. Does not perform the matching itself, recalculate positions, or correct records.",
+    "skills": [
+      "cross-system break root cause analysis",
+      "operational event timeline reconstruction",
+      "break ownership assignment"
+    ],
+    "example_queries": [
+      "Work out what caused this break using the booking and confirmation logs.",
+      "Build a timeline of events that led to the duplicate settlement instruction."
+    ],
+    "capabilities": [
+      {
+        "id": "ops-operations-investigation.cap-1",
+        "statement": "builds an event timeline from supplied system logs and break records",
+        "kind": "action",
+        "actions": [
+          "investigate"
+        ],
+        "object": "an event timeline from supplied system logs and break records",
+        "conflict": null
+      },
+      {
+        "id": "ops-operations-investigation.cap-2",
+        "statement": "identifies the most likely root cause and names the owning team",
+        "kind": "action",
+        "actions": [
+          "investigate"
+        ],
+        "object": "the most likely root cause and names the owning team",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "system logs and break records from booking, confirmation and settlement systems",
+    "output_format": "event timeline, most likely root cause with supporting evidence, owning team",
+    "scope": {
+      "time": [
+        "historical"
+      ],
+      "covers": [
+        "cross-system break root cause from supplied logs",
+        "event timeline",
+        "owning team"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-ops-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_OPS_OPERATIONS_INVESTIGATION",
+      "owner": "enterprise-settlement-ops",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-ops-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/ops-operations-investigation",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "settlement:Investigate",
+            "settlement:Explain"
+          ],
+          "Resource": [
+            "dtcc:settlement:system-event-logs/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

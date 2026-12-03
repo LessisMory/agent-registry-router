@@ -1,0 +1,265 @@
+{
+  "schema_version": "3.0",
+  "identity": {
+    "id": "settlement-exception-triage",
+    "name": "Settlement Exception Triage Agent",
+    "version": "0.1.0",
+    "owner": "capstone-settlement-agents",
+    "kind": "agent"
+  },
+  "discovery": {
+    "description": "Explains synthetic settlement exceptions and recommends a mock review queue.",
+    "skills": [
+      "settlement concept explanation",
+      "synthetic trade status lookup",
+      "exception triage"
+    ],
+    "capabilities": [
+      {
+        "id": "settlement-exception-triage.cap-1",
+        "statement": "Explain concepts using a local synthetic knowledge pack",
+        "kind": "action",
+        "actions": [
+          "explain"
+        ],
+        "object": "concepts using a local synthetic knowledge pack",
+        "conflict": null
+      },
+      {
+        "id": "settlement-exception-triage.cap-2",
+        "statement": "Read a synthetic trade status through a guarded local tool",
+        "kind": "action",
+        "actions": [
+          "retrieve"
+        ],
+        "object": "a synthetic trade status through a guarded local tool",
+        "conflict": null
+      },
+      {
+        "id": "settlement-exception-triage.cap-3",
+        "statement": "Suggest a mock review queue without executing a settlement action",
+        "kind": "action",
+        "actions": [
+          "classify"
+        ],
+        "object": "a mock review queue without executing a settlement action",
+        "conflict": null
+      }
+    ],
+    "example_queries": [
+      "Why did TRD-1001 fail?",
+      "What is a settlement exception?",
+      "Why did TRD-1001 fail, and which mock review queue is recommended?"
+    ],
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "synthetic settlement exceptions and trade statuses",
+        "settlement concepts from a local knowledge pack"
+      ]
+    },
+    "input_requirements": "a trade identifier such as TRD-1001, or a settlement concept question",
+    "output_format": "an explanation of the exception or concept and a recommended mock review queue"
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-ops-analyst"
+    ],
+    "data_class": "synthetic",
+    "risk_classification": null,
+    "authentication_method": "bearer-service-token",
+    "authorization_note": "The host-only policy checks service-caller token validity, expiry, enabled status and allowed agent. Roles remain simulated demo groups, not verified end-user identities. Network access is separately restricted; credentials are distributed privately, never in this record."
+  },
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "aws_iam_role",
+      "mode": "app_only",
+      "principal_ref": "EC2 instance profile role used for Bedrock Converse (name not stored in the record)",
+      "owner": "capstone-settlement-agents",
+      "credentials": "short-lived, issued by AWS; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-ops-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/settlement-exception-triage",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowKnowledgePack",
+          "Effect": "Allow",
+          "Action": [
+            "settlement:Explain"
+          ],
+          "Resource": [
+            "dtcc:settlement:knowledge-pack/*"
+          ]
+        },
+        {
+          "Sid": "AllowSyntheticStatusTriage",
+          "Effect": "Allow",
+          "Action": [
+            "settlement:Retrieve",
+            "settlement:Classify"
+          ],
+          "Resource": [
+            "dtcc:settlement:settlement-status/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    },
+    "human_approval_required": [
+      "any real settlement action (the agent only suggests a mock review queue)"
+    ],
+    "aws_enforcement": {
+      "layer": "app",
+      "note": "No AWS IAM on this path. The agent checks a bearer service token (caller capstone-router-dev) and the ALB allows only listed source IPs."
+    }
+  },
+  "binding": {
+    "protocol": "https",
+    "adapter": "settlement-http-json-v1",
+    "schema": "v1",
+    "entrypoint": "python -m sample_agents.settlement_triage.http_adapter --auth-mode service --port 8080",
+    "local_entrypoint": "python -m sample_agents.settlement_triage.router_adapter",
+    "platform_current": "Amazon EC2 synthetic demo behind shared ALB and private nginx ingress",
+    "platform_target": "Amazon EC2; production readiness and team-router integration pending",
+    "engine": "AWS Bedrock Converse invoked through AWS CLI",
+    "region": "us-east-2",
+    "model_id": "us.anthropic.claude-sonnet-4-6",
+    "endpoint": "https://settlement-triage.example.com/settlement-exception-triage/invoke",
+    "health_endpoint": "https://settlement-triage.example.com/settlement-exception-triage/health",
+    "http_method": "POST",
+    "content_type": "application/json",
+    "tool_transport": "mcp-stdio",
+    "deployment_evidence": {
+      "date": "2026-11-07",
+      "source": "live router invoke through settlement-http-json-v1 adapter",
+      "status": "synthetic_demo_validated",
+      "instance_id": "i-0e90c8b9e445a095d",
+      "router_integration": "validated 2026-11-07 via demo/streamlit_app.py (demo-all-access)",
+      "team_publication": "shared_catalog_loading_not_verified",
+      "notes": "Synthetic demo agent; no production settlement actions. Router integration validated 2026-11-07 through the settlement-http-json-v1 adapter (live invoke from demo/streamlit_app.py). Calling it requires a service token (SETTLEMENT_TRIAGE_TOKEN, not in the repo) and an allowlisted source IP."
+    },
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "query"
+      ],
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      }
+    },
+    "output_schema": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "agent_id",
+        "status"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string"
+        },
+        "agent_id": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "denied",
+            "invalid_input",
+            "out_of_scope",
+            "error"
+          ]
+        },
+        "answer": {
+          "type": "string"
+        },
+        "error_code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data_source": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "routing": {
+    "intents": [
+      "explain settlement exceptions",
+      "check a synthetic trade status",
+      "recommend a mock review queue for a synthetic settlement exception"
+    ],
+    "negative_intents": [
+      "execute or modify a trade",
+      "provide investment advice",
+      "access production data"
+    ],
+    "deny_patterns": [
+      "\\b(recommend|buy|sell|pick)\\b.{0,40}\\b(stock|security|investment)\\b",
+      "\\b(execute|modify|cancel|book)\\b.{0,40}\\b(trade|transaction)\\b",
+      "\\b(production|real|live)\\b.{0,40}\\b(data|trade|transaction)\\b"
+    ]
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": [
+      "Python 3.10+ (observed EC2 runtime: 3.11)",
+      "AWS CLI v2",
+      "mcp[cli]==2.2.0"
+    ]
+  }
+}

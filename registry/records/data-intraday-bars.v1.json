@@ -1,0 +1,131 @@
+{
+  "identity": {
+    "id": "data-intraday-bars",
+    "name": "Data Intraday Bars",
+    "version": "v1",
+    "owner": "enterprise-market-data"
+  },
+  "discovery": {
+    "description": "Retrieves synthetic intraday time bars for listed equities, such as one, five, or fifteen minute open, high, low, close, and volume, for past trading sessions. Does not provide the current live quote, order-book depth, or daily end-of-day history.",
+    "skills": [
+      "intraday time bar retrieval",
+      "minute-level volume history",
+      "past session price path"
+    ],
+    "example_queries": [
+      "Get five-minute bars for this stock from last Tuesday's session.",
+      "What was the high in the first trading hour on the third of the month?"
+    ],
+    "capabilities": [
+      {
+        "id": "data-intraday-bars.cap-1",
+        "statement": "retrieves intraday time bars (open, high, low, close, volume) for listed equities for past sessions at one, five or fifteen minute intervals",
+        "kind": "action",
+        "actions": [
+          "retrieve"
+        ],
+        "object": "intraday time bars (open, high, low, close, volume) for listed equities for past sessions at one, five or fifteen minute intervals",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "an equity identifier, a past session date or time window, and a bar interval",
+    "output_format": "time-stamped bars for the window",
+    "scope": {
+      "time": [
+        "historical"
+      ],
+      "covers": [
+        "1, 5 and 15 minute OHLCV bars for listed equities",
+        "past sessions"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-data-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_DATA_INTRADAY_BARS",
+      "owner": "enterprise-market-data",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-data-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/data-intraday-bars",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "mktdata:Retrieve",
+            "mktdata:List",
+            "mktdata:Compare"
+          ],
+          "Resource": [
+            "dtcc:mktdata:intraday-bar-archive/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

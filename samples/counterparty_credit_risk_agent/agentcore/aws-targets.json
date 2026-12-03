@@ -1,0 +1,8 @@
+[
+  {
+    "name": "dev-us-east-2",
+    "description": "Development deployment target for the synthetic counterparty-credit-risk MVP.",
+    "account": "123456789012",
+    "region": "us-east-2"
+  }
+]

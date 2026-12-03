@@ -1,0 +1,64 @@
+{
+  "_note": "SYNTHETIC DEMO DATA. Fictional clearing account, fictional underlyings (ACMX, ZNTH, QRTZ), fictional prices. Margin parameters are illustrative, not any clearing house's real values.",
+  "account_id": "CM-DEMO-01",
+  "account_name": "Demo Clearing Member 01 (fictional)",
+  "currency": "USD",
+  "contract_multiplier": 100,
+  "rate": 0.04,
+  "margin_parameters": {
+    "method": "simplified SPAN-style scenario margin: 16 scenarios per underlying (price moves of 0, 1/3, 2/3, 3/3 of the price scan range, up and down, each with volatility up and down, plus two extreme moves of 2x the range covering 35% of the loss)",
+    "extreme_move_multiple": 2.0,
+    "extreme_move_cover": 0.35,
+    "short_option_minimum_per_contract": 150.0,
+    "by_underlying": {
+      "ACMX": {"price_scan_range_pct": 0.15, "vol_scan_range_pts": 0.05},
+      "ZNTH": {"price_scan_range_pct": 0.15, "vol_scan_range_pts": 0.05},
+      "QRTZ": {"price_scan_range_pct": 0.12, "vol_scan_range_pts": 0.04}
+    }
+  },
+  "days": {
+    "previous": {
+      "date": "2026-10-01",
+      "market": {
+        "ACMX": {"spot": 100.0, "volatility": 0.30, "dividend_yield": 0.0},
+        "ZNTH": {"spot": 50.0, "volatility": 0.40, "dividend_yield": 0.01},
+        "QRTZ": {"spot": 200.0, "volatility": 0.25, "dividend_yield": 0.015}
+      },
+      "positions": [
+        {"id": "P1", "underlying": "ACMX", "type": "put", "strike": 95.0, "expiry": "2027-01-15", "quantity": -20},
+        {"id": "P2", "underlying": "ACMX", "type": "put", "strike": 85.0, "expiry": "2027-01-15", "quantity": 20},
+        {"id": "P3", "underlying": "ZNTH", "type": "call", "strike": 55.0, "expiry": "2026-12-18", "quantity": -15},
+        {"id": "P4", "underlying": "ZNTH", "type": "stock", "quantity": 1500},
+        {"id": "P5", "underlying": "QRTZ", "type": "call", "strike": 210.0, "expiry": "2027-03-19", "quantity": 10},
+        {"id": "P6", "underlying": "QRTZ", "type": "put", "strike": 190.0, "expiry": "2027-03-19", "quantity": -10}
+      ],
+      "collateral": [
+        {"id": "C1", "asset": "USD cash", "kind": "cash", "market_value": 15000.0, "haircut": 0.0},
+        {"id": "C2", "asset": "US Treasury 2Y (demo)", "kind": "government_bond", "market_value": 20000.0, "haircut": 0.02},
+        {"id": "C3", "asset": "QRTZ shares", "kind": "equity", "underlying": "QRTZ", "shares": 30, "haircut": 0.25}
+      ]
+    },
+    "today": {
+      "date": "2026-10-02",
+      "market": {
+        "ACMX": {"spot": 92.0, "volatility": 0.38, "dividend_yield": 0.0},
+        "ZNTH": {"spot": 51.0, "volatility": 0.40, "dividend_yield": 0.01},
+        "QRTZ": {"spot": 202.0, "volatility": 0.24, "dividend_yield": 0.015}
+      },
+      "positions": [
+        {"id": "P1", "underlying": "ACMX", "type": "put", "strike": 95.0, "expiry": "2027-01-15", "quantity": -20},
+        {"id": "P2", "underlying": "ACMX", "type": "put", "strike": 85.0, "expiry": "2027-01-15", "quantity": 20},
+        {"id": "P3", "underlying": "ZNTH", "type": "call", "strike": 55.0, "expiry": "2026-12-18", "quantity": -15},
+        {"id": "P4", "underlying": "ZNTH", "type": "stock", "quantity": 1500},
+        {"id": "P5", "underlying": "QRTZ", "type": "call", "strike": 210.0, "expiry": "2027-03-19", "quantity": 10},
+        {"id": "P6", "underlying": "QRTZ", "type": "put", "strike": 190.0, "expiry": "2027-03-19", "quantity": -10},
+        {"id": "P7", "underlying": "ACMX", "type": "put", "strike": 90.0, "expiry": "2027-01-15", "quantity": -15}
+      ],
+      "collateral": [
+        {"id": "C1", "asset": "USD cash", "kind": "cash", "market_value": 15000.0, "haircut": 0.0},
+        {"id": "C2", "asset": "US Treasury 2Y (demo)", "kind": "government_bond", "market_value": 20000.0, "haircut": 0.02},
+        {"id": "C3", "asset": "QRTZ shares", "kind": "equity", "underlying": "QRTZ", "shares": 30, "haircut": 0.25}
+      ]
+    }
+  }
+}

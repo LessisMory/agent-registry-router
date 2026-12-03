@@ -1,0 +1,132 @@
+{
+  "identity": {
+    "id": "data-bond-pricing",
+    "name": "Data Bond Pricing",
+    "version": "v1",
+    "owner": "enterprise-market-data"
+  },
+  "discovery": {
+    "description": "Retrieves synthetic evaluated prices, yields, and spreads for fixed income securities, current or by past date, with the pricing source and evaluation time. Covers bonds rather than equities. Does not provide equity quotes, issuer credit grades, or bond reference terms.",
+    "skills": [
+      "evaluated bond price retrieval",
+      "yield and spread lookup",
+      "historical bond valuation"
+    ],
+    "example_queries": [
+      "What is the evaluated price and yield for this corporate bond today?",
+      "Show the spread history for this municipal issue over the last quarter."
+    ],
+    "capabilities": [
+      {
+        "id": "data-bond-pricing.cap-1",
+        "statement": "retrieves evaluated prices, yields and spreads for fixed income securities, current or by past date, with pricing source and evaluation time",
+        "kind": "action",
+        "actions": [
+          "retrieve"
+        ],
+        "object": "evaluated prices, yields and spreads for fixed income securities, current or by past date, with pricing source and evaluation time",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "a bond identifier and a date or date range",
+    "output_format": "evaluated price, yield and spread with source and time",
+    "scope": {
+      "time": [
+        "historical",
+        "current"
+      ],
+      "covers": [
+        "evaluated bond prices, yields and spreads",
+        "pricing source and time"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-data-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_DATA_BOND_PRICING",
+      "owner": "enterprise-market-data",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-data-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/data-bond-pricing",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "mktdata:Retrieve",
+            "mktdata:List",
+            "mktdata:Compare"
+          ],
+          "Resource": [
+            "dtcc:mktdata:evaluated-bond-prices/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

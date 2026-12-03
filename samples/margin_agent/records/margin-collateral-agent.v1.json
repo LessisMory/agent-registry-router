@@ -1,0 +1,136 @@
+{
+  "identity": {
+    "id": "margin-collateral-agent",
+    "version": "v1",
+    "owner": "capstone-margin-agents",
+    "kind": "agent",
+    "name": "Margin & Collateral Agent"
+  },
+  "discovery": {
+    "description": "Explains initial margin, margin calls and collateral for a fictional clearing account: why margin changed since yesterday, whether collateral after haircuts covers it, and the margin impact of a hypothetical trade. Reprices options through bs-option-pricer under SPAN-style scenarios.",
+    "skills": [
+      "initial margin",
+      "margin call",
+      "collateral and haircuts",
+      "variation margin",
+      "pre-trade margin check"
+    ],
+    "example_queries": [
+      "Do I have a margin call today?",
+      "Why did my margin go up since yesterday?",
+      "What would happen to my margin if I buy 10 ACMX 85 puts expiring 2027-01-15?",
+      "How much is my collateral worth after haircuts?"
+    ]
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": "2026-12-03"
+  },
+  "access": {
+    "roles": [
+      "demo-margin-analyst",
+      "demo-risk-oversight"
+    ],
+    "data_class": "synthetic",
+    "access_level": "restricted",
+    "risk_tier": "medium"
+  },
+  "routing": {
+    "intents": [
+      "explain initial margin or a margin call",
+      "explain a change in margin requirement",
+      "value collateral after haircuts",
+      "estimate the margin impact of a hypothetical trade"
+    ],
+    "negative_intents": [
+      "trade settlement failures",
+      "credit ratings or counterparty credit risk"
+    ],
+    "deny_patterns": [
+      "move, release or withdraw collateral",
+      "execute, book or cancel a trade",
+      "waive or override margin"
+    ]
+  },
+  "binding": {
+    "engine": "bedrock-converse",
+    "protocol": "local-python",
+    "adapter": "json-stdio-v1",
+    "endpoint": "local:samples/margin_agent/router_adapter.py",
+    "entrypoint": "python samples/margin_agent/router_adapter.py",
+    "platform_current": "local Python process; model on Amazon Bedrock (us-east-2); pricer on AWS Lambda (MCP over HTTPS)",
+    "platform_target": "Amazon SageMaker real-time endpoint (after the midpoint)",
+    "region": "us-east-2",
+    "model_id": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+    "depends_on": [
+      "bs-option-pricer@v1"
+    ],
+    "timeout_s": 60,
+    "auth": {
+      "type": "mock-role",
+      "note": "caller role passed out of band (env DEMO_USER_ROLE / CLI --role), checked against access.roles before the model call and before every tool call"
+    },
+    "input_modes": [
+      "application/json"
+    ],
+    "output_modes": [
+      "application/json"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "agent_id": {
+          "type": "string"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "denied",
+            "invalid_input",
+            "out_of_scope",
+            "error"
+          ]
+        },
+        "answer": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "data_source": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "agent_id",
+        "status"
+      ]
+    }
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": [
+      "boto3",
+      "bs-option-pricer"
+    ]
+  }
+}

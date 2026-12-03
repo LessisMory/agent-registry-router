@@ -1,0 +1,149 @@
+{
+  "identity": {
+    "id": "data-financial-statements",
+    "name": "Data Financial Statements",
+    "version": "v1",
+    "owner": "enterprise-financial-data"
+  },
+  "discovery": {
+    "description": "Retrieves synthetic reported annual and quarterly income statements, balance sheets, and cash-flow items from a versioned public-filings dataset. Preserves period, currency, units, filing date, and restatement vintage; supports point-in-time company fundamental comparisons. Does not supply security prices, produce borrower risk grades, forecast earnings, or generate unreported figures.",
+    "skills": [
+      "reported company fundamentals retrieval",
+      "point-in-time restatement comparison",
+      "financial statement unit and period normalization"
+    ],
+    "example_queries": [
+      "Retrieve reported operating cash flow for the latest filed quarter.",
+      "Compare original and restated revenue in the filings dataset."
+    ],
+    "capabilities": [
+      {
+        "id": "data-financial-statements.cap-1",
+        "statement": "returns annual and quarterly income statement, balance sheet, and cash-flow items",
+        "kind": "action",
+        "actions": [
+          "retrieve"
+        ],
+        "object": "annual and quarterly income statement, balance sheet, and cash-flow items",
+        "conflict": null
+      },
+      {
+        "id": "data-financial-statements.cap-2",
+        "statement": "preserves period, currency, units, filing date, and restatement vintage",
+        "kind": "property",
+        "actions": [],
+        "object": "period, currency, units, filing date, and restatement vintage",
+        "conflict": null
+      },
+      {
+        "id": "data-financial-statements.cap-3",
+        "statement": "supports point-in-time comparisons, including original versus restated figures",
+        "kind": "action",
+        "actions": [
+          "compare"
+        ],
+        "object": "point-in-time comparisons, including original versus restated figures",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "a company, the line items, a fiscal period, and optionally an as-of filing date",
+    "output_format": "reported values labeled with period, currency, units, and filing vintage",
+    "scope": {
+      "time": [
+        "historical"
+      ],
+      "covers": [
+        "reported income statement, balance sheet and cash-flow items",
+        "filing vintage and restatements"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-data-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_DATA_FINANCIAL_STATEMENTS",
+      "owner": "enterprise-financial-data",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-data-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/data-financial-statements",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "mktdata:Retrieve",
+            "mktdata:List",
+            "mktdata:Compare"
+          ],
+          "Resource": [
+            "dtcc:mktdata:public-filings/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "identity": {
+    "id": "data-index-constituents",
+    "name": "Data Index Constituents",
+    "version": "v1",
+    "owner": "enterprise-financial-data"
+  },
+  "discovery": {
+    "description": "Retrieves synthetic equity index membership and weights as of a date, and lists additions and deletions between rebalances. Does not provide index levels, security prices, or corporate action entitlements.",
+    "skills": [
+      "index membership lookup",
+      "constituent weight retrieval",
+      "rebalance change listing"
+    ],
+    "example_queries": [
+      "Which stocks joined the index at the last rebalance?",
+      "Give the weight of each constituent as of the end of March."
+    ],
+    "capabilities": [
+      {
+        "id": "data-index-constituents.cap-1",
+        "statement": "retrieves equity index membership and weights as of a date",
+        "kind": "action",
+        "actions": [
+          "retrieve"
+        ],
+        "object": "equity index membership and weights as of a date",
+        "conflict": null
+      },
+      {
+        "id": "data-index-constituents.cap-2",
+        "statement": "lists additions and deletions between rebalances",
+        "kind": "action",
+        "actions": [
+          "list"
+        ],
+        "object": "additions and deletions between rebalances",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "an index name and an as-of date or rebalance period",
+    "output_format": "constituent list with weights, or rebalance changes",
+    "scope": {
+      "time": [
+        "historical",
+        "current"
+      ],
+      "covers": [
+        "equity index membership and weights",
+        "rebalance additions and deletions"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-data-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_DATA_INDEX_CONSTITUENTS",
+      "owner": "enterprise-financial-data",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-data-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/data-index-constituents",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "mktdata:Retrieve",
+            "mktdata:List",
+            "mktdata:Compare"
+          ],
+          "Resource": [
+            "dtcc:mktdata:index-membership/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "schema_version": "3.0",
+  "identity": {
+    "id": "margin-collateral-agent",
+    "version": "v1",
+    "owner": "capstone-margin-agents",
+    "kind": "agent",
+    "name": "Margin & Collateral Agent"
+  },
+  "discovery": {
+    "description": "Calculates initial margin, margin calls and collateral value after haircuts for a synthetic clearing account, explains why margin changed since yesterday, and estimates the margin impact of a hypothetical options trade.",
+    "skills": [
+      "initial margin calculation",
+      "margin call check",
+      "collateral haircut valuation",
+      "variation margin",
+      "margin change attribution",
+      "pre-trade margin impact"
+    ],
+    "example_queries": [
+      "Do I have a margin call today?",
+      "Why did my initial margin go up since yesterday?",
+      "What would happen to my margin if I buy 10 ACMX 85 puts expiring 2027-01-15?",
+      "How much is my collateral worth after haircuts?"
+    ],
+    "capabilities": [
+      {
+        "id": "margin-collateral-agent.cap-1",
+        "statement": "calculates initial margin for the synthetic clearing account with a SPAN-style scenario approach",
+        "kind": "action",
+        "actions": [
+          "calculate"
+        ],
+        "object": "initial margin for the synthetic clearing account with a SPAN-style scenario approach",
+        "conflict": null
+      },
+      {
+        "id": "margin-collateral-agent.cap-2",
+        "statement": "calculates the margin call and the collateral value after haircuts",
+        "kind": "action",
+        "actions": [
+          "calculate"
+        ],
+        "object": "the margin call and the collateral value after haircuts",
+        "conflict": null
+      },
+      {
+        "id": "margin-collateral-agent.cap-3",
+        "statement": "explains why initial margin changed since the previous day",
+        "kind": "action",
+        "actions": [
+          "explain"
+        ],
+        "object": "why initial margin changed since the previous day",
+        "conflict": null
+      },
+      {
+        "id": "margin-collateral-agent.cap-4",
+        "statement": "simulates the margin impact of a hypothetical options trade",
+        "kind": "action",
+        "actions": [
+          "simulate"
+        ],
+        "object": "the margin impact of a hypothetical options trade",
+        "conflict": null
+      }
+    ],
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "initial margin, margin calls and post-haircut collateral value for one synthetic clearing account",
+        "day-over-day margin change",
+        "pre-trade margin impact of a hypothetical options trade"
+      ]
+    },
+    "input_requirements": "a margin question about the synthetic clearing account; for a what-if trade: underlying, option type, strike, expiry and quantity",
+    "output_format": "margin figures in USD with a short explanation of the result"
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": "2026-12-03"
+  },
+  "access": {
+    "roles": [
+      "demo-margin-analyst",
+      "demo-risk-oversight"
+    ],
+    "data_class": "synthetic",
+    "risk_tier": "medium"
+  },
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "aws_iam_role",
+      "mode": "app_only",
+      "principal_ref": "SageMaker endpoint execution role (name not stored in the record)",
+      "owner": "capstone-margin-agents",
+      "credentials": "short-lived, issued by AWS; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-margin-analyst",
+              "demo-risk-oversight"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/margin-collateral-agent",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowMarginAnalytics",
+          "Effect": "Allow",
+          "Action": [
+            "margin:Calculate",
+            "margin:Explain",
+            "margin:Simulate",
+            "margin:Retrieve"
+          ],
+          "Resource": [
+            "dtcc:margin:clearing-account/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    },
+    "human_approval_required": [
+      "posting, releasing or substituting collateral and paying margin calls (out of scope for this agent)"
+    ]
+  },
+  "binding": {
+    "protocol": "sagemaker-runtime",
+    "adapter": "sagemaker-runtime",
+    "schema": "v1",
+    "region": "us-east-2",
+    "endpoint_name": "margin-collateral-agent",
+    "platform": "Amazon SageMaker real-time endpoint (pre-built scikit-learn serving container, script mode); model on Amazon Bedrock; option pricer = bs-option-pricer MCP tool on AWS Lambda"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": [
+      "boto3",
+      "sagemaker-runtime",
+      "bs-option-pricer"
+    ]
+  }
+}

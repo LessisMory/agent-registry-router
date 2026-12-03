@@ -1,0 +1,142 @@
+{
+  "identity": {
+    "id": "grc-third-party-risk",
+    "name": "GRC Third Party Risk",
+    "version": "v1",
+    "owner": "enterprise-vendor-risk"
+  },
+  "discovery": {
+    "description": "Assesses synthetic service-provider due diligence questionnaires, SOC report observations, and vendor risk tiers. Summarizes third-party operational and security risks, review expiry dates, and outsourcing control gaps using supplied vendor records. Does not assess trading-counterparty credit exposure, make procurement decisions, or perform penetration tests.",
+    "skills": [
+      "vendor due diligence review",
+      "SOC observation assessment",
+      "third-party review expiry tracking"
+    ],
+    "example_queries": [
+      "Summarize due diligence gaps for our cloud hosting supplier.",
+      "Which critical vendors need an annual risk review?"
+    ],
+    "capabilities": [
+      {
+        "id": "grc-third-party-risk.cap-1",
+        "statement": "reviews due diligence questionnaires, SOC report observations, and vendor risk tiers",
+        "kind": "action",
+        "actions": [
+          "assess"
+        ],
+        "object": "due diligence questionnaires, SOC report observations, and vendor risk tiers",
+        "conflict": null
+      },
+      {
+        "id": "grc-third-party-risk.cap-2",
+        "statement": "summarizes third-party operational and security risks, review expiry dates, and outsourcing control gaps",
+        "kind": "action",
+        "actions": [
+          "explain"
+        ],
+        "object": "third-party operational and security risks, review expiry dates, and outsourcing control gaps",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "a vendor name or vendor tier, and the supplied vendor records",
+    "output_format": "a risk summary, upcoming review expiries, and control gaps",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "vendor due diligence questionnaires, SOC observations, vendor tiers",
+        "review expiries"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-grc-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_GRC_THIRD_PARTY_RISK",
+      "owner": "enterprise-vendor-risk",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-grc-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/grc-third-party-risk",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "grc:Assess",
+            "grc:List",
+            "grc:Monitor",
+            "grc:Explain"
+          ],
+          "Resource": [
+            "dtcc:grc:vendor-register/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

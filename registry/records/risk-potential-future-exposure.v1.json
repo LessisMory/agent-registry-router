@@ -1,0 +1,139 @@
+{
+  "identity": {
+    "id": "risk-potential-future-exposure",
+    "name": "Risk Potential Future Exposure",
+    "version": "v1",
+    "owner": "enterprise-counterparty-risk"
+  },
+  "discovery": {
+    "description": "Calculates synthetic potential future exposure profiles for derivatives netting sets using a fixed simulation model and supplied trade data. Reports expected exposure and peak exposure at a stated confidence level over future time buckets. Does not report current exposure, historical trends, or approve limits.",
+    "skills": [
+      "potential future exposure simulation",
+      "peak exposure at confidence level",
+      "expected exposure profile"
+    ],
+    "example_queries": [
+      "What is the 95th percentile peak exposure for this netting set over one year?",
+      "Produce the expected exposure profile by quarterly bucket."
+    ],
+    "capabilities": [
+      {
+        "id": "risk-potential-future-exposure.cap-1",
+        "statement": "simulates potential future exposure profiles for derivatives netting sets with a fixed simulation model",
+        "kind": "action",
+        "actions": [
+          "simulate"
+        ],
+        "object": "potential future exposure profiles for derivatives netting sets with a fixed simulation model",
+        "conflict": null
+      },
+      {
+        "id": "risk-potential-future-exposure.cap-2",
+        "statement": "reports expected exposure and peak exposure at a stated confidence level over future time buckets",
+        "kind": "action",
+        "actions": [
+          "calculate"
+        ],
+        "object": "expected exposure and peak exposure at a stated confidence level over future time buckets",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "netting-set trade data, a confidence level, and a time horizon with bucket size",
+    "output_format": "expected exposure and peak exposure by future time bucket",
+    "scope": {
+      "time": [
+        "future"
+      ],
+      "covers": [
+        "PFE / expected and peak exposure profiles with a fixed simulation model"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-risk-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_RISK_POTENTIAL_FUTURE_EXPOSURE",
+      "owner": "enterprise-counterparty-risk",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-risk-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/risk-potential-future-exposure",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "credit-risk:Simulate",
+            "credit-risk:Calculate"
+          ],
+          "Resource": [
+            "dtcc:credit-risk:pfe-simulation-inputs/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

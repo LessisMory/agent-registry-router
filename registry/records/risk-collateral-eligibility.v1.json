@@ -1,0 +1,130 @@
+{
+  "identity": {
+    "id": "risk-collateral-eligibility",
+    "name": "Risk Collateral Eligibility",
+    "version": "v1",
+    "owner": "enterprise-collateral"
+  },
+  "discovery": {
+    "description": "Checks whether specific synthetic assets are eligible collateral under a versioned collateral schedule, by asset type, currency, rating, and concentration rules. Returns an eligible or ineligible result with the rule that applies. Does not price collateral, apply haircuts, calculate exposure, or give dispute guidance.",
+    "skills": [
+      "collateral eligibility check",
+      "collateral schedule rule lookup",
+      "concentration limit test"
+    ],
+    "example_queries": [
+      "Is this AA-rated euro corporate bond acceptable under the collateral schedule?",
+      "Which rule makes equities ineligible for this agreement?"
+    ],
+    "capabilities": [
+      {
+        "id": "risk-collateral-eligibility.cap-1",
+        "statement": "checks specific assets against a versioned collateral schedule by asset type, currency, rating and concentration rules",
+        "kind": "action",
+        "actions": [
+          "assess"
+        ],
+        "object": "specific assets against a versioned collateral schedule by asset type, currency, rating and concentration rules",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "the asset or basket, and the collateral agreement or schedule",
+    "output_format": "eligible or ineligible per asset with the rule that decides it",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "eligibility of specific assets under a collateral schedule",
+        "concentration rules"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-risk-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_RISK_COLLATERAL_ELIGIBILITY",
+      "owner": "enterprise-collateral",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-risk-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/risk-collateral-eligibility",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "credit-risk:Assess",
+            "credit-risk:Explain"
+          ],
+          "Resource": [
+            "dtcc:credit-risk:collateral-schedules/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Local configuration and credentials (never commit)
+.env
+.env.local
+*.pem
+
+# Deployment state (contains account-specific resource identifiers)
+**/agentcore/.cli/
+mcp_deploy_state.json
+sagemaker_deploy_state.json
+
+# Build output
+node_modules/
+cdk.out/
+
+# Benchmark raw per-query logs (reproducible and large)
+**/predictions.jsonl
+
+# OS / editor
+.DS_Store
+.history/

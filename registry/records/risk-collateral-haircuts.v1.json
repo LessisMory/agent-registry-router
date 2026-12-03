@@ -1,0 +1,140 @@
+{
+  "identity": {
+    "id": "risk-collateral-haircuts",
+    "name": "Risk Collateral Haircuts",
+    "version": "v1",
+    "owner": "enterprise-collateral"
+  },
+  "discovery": {
+    "description": "Looks up synthetic collateral haircut percentages by asset class, maturity bucket, and rating from a versioned haircut schedule, and computes the post-haircut value of supplied holdings. Does not decide eligibility, calculate counterparty exposure, or change the schedule.",
+    "skills": [
+      "haircut schedule lookup",
+      "post-haircut collateral valuation",
+      "haircut maturity bucket mapping"
+    ],
+    "example_queries": [
+      "What haircut applies to a seven-year government bond rated A?",
+      "Value these posted securities after haircuts."
+    ],
+    "capabilities": [
+      {
+        "id": "risk-collateral-haircuts.cap-1",
+        "statement": "looks up haircut percentages by asset class, maturity bucket and rating from a versioned schedule",
+        "kind": "action",
+        "actions": [
+          "retrieve"
+        ],
+        "object": "haircut percentages by asset class, maturity bucket and rating from a versioned schedule",
+        "conflict": null
+      },
+      {
+        "id": "risk-collateral-haircuts.cap-2",
+        "statement": "computes post-haircut value of supplied holdings",
+        "kind": "action",
+        "actions": [
+          "calculate"
+        ],
+        "object": "post-haircut value of supplied holdings",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "asset class, maturity and rating, or a list of holdings with market values",
+    "output_format": "haircut percentage per asset and post-haircut collateral value",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "haircut percentages by asset class, maturity, rating",
+        "post-haircut collateral value"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-risk-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_RISK_COLLATERAL_HAIRCUTS",
+      "owner": "enterprise-collateral",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-risk-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/risk-collateral-haircuts",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "credit-risk:Retrieve",
+            "credit-risk:Calculate"
+          ],
+          "Resource": [
+            "dtcc:credit-risk:haircut-schedules/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

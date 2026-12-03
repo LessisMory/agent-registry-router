@@ -1,0 +1,151 @@
+{
+  "schema_version": "3.0",
+  "identity": {
+    "id": "counterparty-credit-risk-agent",
+    "name": "Counterparty Credit Risk Triage Assistant",
+    "version": "v1",
+    "owner": "capstone-risk-agents"
+  },
+  "discovery": {
+    "description": "Provides synthetic guidance for triaging financial counterparty exposure, collateral, and margin-risk scenarios; it does not assess borrower delinquency or make credit decisions.",
+    "skills": [
+      "counterparty credit-risk triage",
+      "margin shortfall escalation guidance",
+      "collateral concentration checks",
+      "uncollateralized exposure review",
+      "wrong-way risk escalation"
+    ],
+    "example_queries": [
+      "How should I triage a margin shortfall?",
+      "What should I check after counterparty credit deterioration?",
+      "How should I review collateral concentration risk?"
+    ],
+    "capabilities": [
+      {
+        "id": "counterparty-credit-risk-agent.cap-1",
+        "statement": "explains the recommended checks and the escalation step for a supported counterparty credit-risk scenario",
+        "kind": "action",
+        "actions": [
+          "explain"
+        ],
+        "object": "the recommended checks and the escalation step for a supported counterparty credit-risk scenario",
+        "conflict": null
+      }
+    ],
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "counterparty credit deterioration",
+        "uncollateralized exposure",
+        "margin shortfall",
+        "collateral concentration",
+        "wrong-way risk"
+      ]
+    },
+    "input_requirements": "one counterparty credit-risk scenario: credit deterioration, uncollateralized exposure, margin shortfall, collateral concentration or wrong-way risk",
+    "output_format": "recommended checks and the next escalation step, labelled as synthetic educational guidance"
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-risk-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "aws_iam_role",
+      "mode": "app_only",
+      "principal_ref": "AgentCore runtime execution role (name not stored in the record)",
+      "owner": "capstone-risk-agents",
+      "credentials": "short-lived, issued by AWS; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-risk-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/counterparty-credit-risk-agent",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowGuidance",
+          "Effect": "Allow",
+          "Action": [
+            "credit-risk:Explain"
+          ],
+          "Resource": [
+            "dtcc:credit-risk:counterparty-guidance/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    },
+    "human_approval_required": [
+      "credit decisions and limit changes (out of scope for this agent)"
+    ],
+    "aws_enforcement": {
+      "layer": "aws-iam",
+      "caller_iam_role": "capstone-caller-risk-analyst",
+      "aws_action": "bedrock-agentcore:InvokeAgentRuntime",
+      "verified": "2026-11-05: capstone-caller-risk-analyst allowed; capstone-caller-ops-analyst got AccessDenied",
+      "router_assumes_role": false
+    }
+  },
+  "binding": {
+    "protocol": "http",
+    "adapter": "bedrock-agentcore-runtime",
+    "schema": "v1",
+    "region": "us-east-2",
+    "target": "dev-us-east-2",
+    "runtime_arn": "arn:aws:bedrock-agentcore:us-east-2:123456789012:runtime/DTCCRiskAgent_CounterpartyCreditRiskAssistant-EXAMPLE01"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": [
+      "bedrock-agentcore",
+      "strands-agents"
+    ]
+  }
+}

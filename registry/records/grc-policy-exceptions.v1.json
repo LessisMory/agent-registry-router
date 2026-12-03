@@ -1,0 +1,143 @@
+{
+  "identity": {
+    "id": "grc-policy-exceptions",
+    "name": "GRC Policy Exceptions",
+    "version": "v1",
+    "owner": "enterprise-compliance"
+  },
+  "discovery": {
+    "description": "Manages synthetic policy exception requests: records the requested deviation, compensating controls, approver, and expiry, and lists active or expiring exceptions. Workflow tracking only. Does not interpret what a policy requires, decide whether an exception is granted, or test controls.",
+    "skills": [
+      "policy exception request tracking",
+      "exception expiry monitoring",
+      "compensating control recording"
+    ],
+    "example_queries": [
+      "List policy exceptions that expire this quarter.",
+      "Log a request to deviate from the password rotation standard with these compensating controls."
+    ],
+    "capabilities": [
+      {
+        "id": "grc-policy-exceptions.cap-1",
+        "statement": "records policy exception requests with requested deviation, compensating controls, approver and expiry",
+        "kind": "action",
+        "actions": [
+          "record"
+        ],
+        "object": "policy exception requests with requested deviation, compensating controls, approver and expiry",
+        "conflict": null
+      },
+      {
+        "id": "grc-policy-exceptions.cap-2",
+        "statement": "lists active or expiring exceptions",
+        "kind": "action",
+        "actions": [
+          "list"
+        ],
+        "object": "active or expiring exceptions",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "the policy, the requested deviation, compensating controls and approver; or a filter for listing",
+    "output_format": "exception record, or list of active and expiring exceptions",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "policy exception requests, compensating controls, approver, expiry"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-grc-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_GRC_POLICY_EXCEPTIONS",
+      "owner": "enterprise-compliance",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-grc-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/grc-policy-exceptions",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "grc:Record",
+            "grc:Retrieve",
+            "grc:List",
+            "grc:Monitor"
+          ],
+          "Resource": [
+            "dtcc:grc:policy-exception-register/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    },
+    "human_approval_required": [
+      "changing or closing an existing exception record"
+    ]
+  }
+}

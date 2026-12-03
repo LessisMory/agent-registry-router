@@ -1,0 +1,141 @@
+{
+  "identity": {
+    "id": "ops-ssi-reference",
+    "name": "Ops SSI Reference",
+    "version": "v1",
+    "owner": "enterprise-settlement-ops"
+  },
+  "discovery": {
+    "description": "Looks up and validates synthetic standing settlement instructions by counterparty, market, currency, and asset class. Flags missing, expired, or conflicting instructions before settlement. Does not create or approve instruction changes, contact counterparties, or analyse fails after the fact.",
+    "skills": [
+      "standing settlement instruction lookup",
+      "instruction validity checks",
+      "missing instruction detection"
+    ],
+    "example_queries": [
+      "What are the settlement instructions for this broker in the Japanese market?",
+      "Flag counterparties with expired USD cash instructions."
+    ],
+    "capabilities": [
+      {
+        "id": "ops-ssi-reference.cap-1",
+        "statement": "looks up standing settlement instructions by counterparty, market, currency and asset class",
+        "kind": "action",
+        "actions": [
+          "retrieve"
+        ],
+        "object": "standing settlement instructions by counterparty, market, currency and asset class",
+        "conflict": null
+      },
+      {
+        "id": "ops-ssi-reference.cap-2",
+        "statement": "flags missing, expired or conflicting instructions before settlement",
+        "kind": "action",
+        "actions": [
+          "assess"
+        ],
+        "object": "missing, expired or conflicting instructions before settlement",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "a counterparty or custodian, and optionally market, currency and asset class",
+    "output_format": "the instructions on file with validity status and any flags",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "standing settlement instructions by counterparty/market/currency/asset class",
+        "missing, expired or conflicting SSIs"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-ops-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_OPS_SSI_REFERENCE",
+      "owner": "enterprise-settlement-ops",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-ops-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/ops-ssi-reference",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "settlement:Retrieve",
+            "settlement:List",
+            "settlement:Assess"
+          ],
+          "Resource": [
+            "dtcc:settlement:standing-settlement-instructions/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

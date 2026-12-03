@@ -1,0 +1,140 @@
+{
+  "identity": {
+    "id": "risk-net-exposure",
+    "name": "Risk Net Exposure",
+    "version": "v1",
+    "owner": "enterprise-counterparty-risk"
+  },
+  "discovery": {
+    "description": "Calculates synthetic end-of-day net current counterparty credit exposure using signed trade marks, documented enforceable netting sets, and eligible collateral after haircuts. Reconciles gross-to-net reductions at netting-set level. Requires supplied legal enforceability flags and collateral eligibility. Cannot establish legal enforceability, model future exposure, or use intraday marks.",
+    "skills": [
+      "net current exposure calculation",
+      "collateral haircut adjustment",
+      "gross-to-net netting-set reconciliation"
+    ],
+    "example_queries": [
+      "Reconcile net exposure after eligible collateral for the closing snapshot.",
+      "Compute collateral-adjusted exposure within each enforceable netting agreement."
+    ],
+    "capabilities": [
+      {
+        "id": "risk-net-exposure.cap-1",
+        "statement": "applies signed trade marks, documented enforceable netting sets, and eligible collateral after haircuts",
+        "kind": "action",
+        "actions": [
+          "calculate"
+        ],
+        "object": "signed trade marks, documented enforceable netting sets, and eligible collateral after haircuts",
+        "conflict": null
+      },
+      {
+        "id": "risk-net-exposure.cap-2",
+        "statement": "reconciles gross-to-net reductions at netting-set level",
+        "kind": "action",
+        "actions": [
+          "reconcile"
+        ],
+        "object": "gross-to-net reductions at netting-set level",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "closing trade marks, netting-set definitions with legal enforceability flags, and collateral eligibility",
+    "output_format": "net exposure by netting set with a gross-to-net reconciliation",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "end-of-day net current exposure with netting sets and haircut-adjusted eligible collateral",
+        "gross-to-net reconciliation"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-risk-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_RISK_NET_EXPOSURE",
+      "owner": "enterprise-counterparty-risk",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-risk-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/risk-net-exposure",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "credit-risk:Calculate",
+            "credit-risk:Reconcile"
+          ],
+          "Resource": [
+            "dtcc:credit-risk:netting-sets/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

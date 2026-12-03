@@ -1,0 +1,130 @@
+{
+  "identity": {
+    "id": "grc-governance-directory",
+    "name": "GRC Governance Directory",
+    "version": "v1",
+    "owner": "enterprise-grc"
+  },
+  "discovery": {
+    "description": "Retrieves synthetic process inventories, named owners, and documented links between business processes, risks, controls, and procedures from HOPEX, Archer, and Navex snapshots. A general GRC directory for navigation and relationship lookup. It does not interpret policy obligations, assess control effectiveness, or test evidence.",
+    "skills": [
+      "business process and owner lookup",
+      "documented risk-control relationships",
+      "GRC system navigation"
+    ],
+    "example_queries": [
+      "Who owns the wire transfer approval process?",
+      "List the controls linked to the client onboarding process."
+    ],
+    "capabilities": [
+      {
+        "id": "grc-governance-directory.cap-1",
+        "statement": "retrieves process inventories, named owners, and documented links between business processes, risks, controls, and procedures",
+        "kind": "action",
+        "actions": [
+          "retrieve"
+        ],
+        "object": "process inventories, named owners, and documented links between business processes, risks, controls, and procedures",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "a process, risk, control, or procedure name",
+    "output_format": "the owner and the linked records with their source system",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "process inventory, owners, process-risk-control-procedure links"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-grc-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_GRC_GOVERNANCE_DIRECTORY",
+      "owner": "enterprise-grc",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-grc-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/grc-governance-directory",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "grc:Retrieve",
+            "grc:List",
+            "grc:Map"
+          ],
+          "Resource": [
+            "dtcc:grc:process-inventory/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

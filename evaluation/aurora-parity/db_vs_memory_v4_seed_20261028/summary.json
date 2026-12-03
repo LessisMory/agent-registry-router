@@ -1,0 +1,36 @@
+{
+  "catalog_records": 46,
+  "queries": 195,
+  "config": {
+    "embedding_model": "amazon.titan-embed-text-v2:0",
+    "semantic_threshold": 0.35,
+    "rrf_k": 60
+  },
+  "setup_latency_ms": {
+    "live_embedding_setup_ms": 6818.0621669162065,
+    "aurora_index_load_ms": 2768.7153338920325
+  },
+  "parity": {
+    "catalog_ids_match": true,
+    "matching_top5": 195,
+    "matching_selection": 195,
+    "max_vector_abs_difference": 7.407738353282234e-09
+  },
+  "query_latency_ms": {
+    "query_embedding": {
+      "mean_ms": 185.5236562040563,
+      "p50_ms": 128.92033299431205,
+      "p95_ms": 203.04329204373062
+    },
+    "live_hybrid_ranking": {
+      "mean_ms": 5.745688655103247,
+      "p50_ms": 6.153750000521541,
+      "p95_ms": 6.868666969239712
+    },
+    "aurora_loaded_hybrid_ranking": {
+      "mean_ms": 5.10642672291933,
+      "p50_ms": 5.342457909137011,
+      "p95_ms": 5.9319171123206615
+    }
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "identity": {
+    "id": "risk-stress-testing",
+    "name": "Risk Stress Testing",
+    "version": "v1",
+    "owner": "enterprise-market-risk"
+  },
+  "discovery": {
+    "description": "Runs synthetic counterparty credit stress scenarios, such as rate shocks or sector defaults, against current netting sets and reports stressed exposure and limit breaches by scenario. Uses a fixed scenario library. Does not calculate unstressed current exposure, forecast losses, or design new scenarios.",
+    "skills": [
+      "counterparty stress scenario run",
+      "stressed exposure reporting",
+      "scenario limit breach analysis"
+    ],
+    "example_queries": [
+      "What is our stressed exposure to banks under the 200 basis point rate shock?",
+      "Which counterparties would breach limits in the sector default scenario?"
+    ],
+    "capabilities": [
+      {
+        "id": "risk-stress-testing.cap-1",
+        "statement": "runs counterparty credit stress scenarios from a fixed scenario library against current netting sets",
+        "kind": "action",
+        "actions": [
+          "simulate"
+        ],
+        "object": "counterparty credit stress scenarios from a fixed scenario library against current netting sets",
+        "conflict": null
+      },
+      {
+        "id": "risk-stress-testing.cap-2",
+        "statement": "reports stressed exposure and limit breaches by scenario",
+        "kind": "action",
+        "actions": [
+          "list"
+        ],
+        "object": "stressed exposure and limit breaches by scenario",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "the scenario name from the library and the counterparties or netting sets in scope",
+    "output_format": "stressed exposure by counterparty and scenario, and limit breaches",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "fixed-library counterparty stress scenarios",
+        "stressed exposure and limit breaches"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-risk-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_RISK_STRESS_TESTING",
+      "owner": "enterprise-market-risk",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-risk-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/risk-stress-testing",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "credit-risk:Simulate",
+            "credit-risk:Calculate",
+            "credit-risk:List"
+          ],
+          "Resource": [
+            "dtcc:credit-risk:stress-scenario-library/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

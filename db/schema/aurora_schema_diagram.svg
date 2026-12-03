@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1230" viewBox="0 0 1800 1230" role="img" aria-label="Aurora agent registry schema diagram">
+  <style>
+    .title{font:700 29px Arial;fill:#102a43}.subtitle{font:16px Arial;fill:#486581}.h{font:700 16px Arial;fill:#102a43}.t{font:13px Arial;fill:#102a43}.small{font:12px Arial;fill:#486581}.box{stroke-width:2;rx:10;ry:10}.root{fill:#e6f4ff;stroke:#1976b9}.disc{fill:#ecfdf3;stroke:#219653}.policy{fill:#fff7e6;stroke:#d98a00}.meta{fill:#f2f4f7;stroke:#667085}.edge{stroke:#7b8794;stroke-width:1.5;fill:none;marker-end:url(#arrow)}.label{font:12px Arial;fill:#52606d}
+  </style>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#7b8794"/></marker></defs>
+  <text x="40" y="45" class="title">Aurora Agent Registry — Current Relational Schema</text>
+  <text x="40" y="72" class="subtitle">21 tables · PK/FK lines show one-to-many direction; junction tables implement many-to-many relationships</text>
+
+  <!-- root -->
+  <rect x="50" y="125" width="265" height="150" class="box root"/><text x="70" y="153" class="h" fill="#1976b9">agents (root)</text><text x="70" y="181" class="t">PK agent_id</text><text x="70" y="203" class="t">identity, owner, description</text><text x="70" y="225" class="t">lifecycle, contracts, hash</text><text x="70" y="247" class="small">one row per registered agent</text>
+  <rect x="400" y="105" width="260" height="110" class="box root"/><text x="420" y="133" class="h">agent_versions</text><text x="420" y="161" class="t">PK snapshot_id · FK agent_id</text><text x="420" y="183" class="t">immutable audit snapshot</text>
+  <rect x="400" y="245" width="260" height="110" class="box root"/><text x="420" y="273" class="h">agent_embeddings</text><text x="420" y="301" class="t">PK agent_id + model · FK snapshot</text><text x="420" y="323" class="t">pgvector retrieval vector</text>
+  <rect x="400" y="385" width="260" height="110" class="box meta"/><text x="420" y="413" class="h">schema_migrations</text><text x="420" y="441" class="t">PK filename · applied_at</text><text x="420" y="463" class="t">schema change ledger</text>
+  <path d="M315 165 H400" class="edge"/><path d="M315 230 H360 V300 H400" class="edge"/>
+
+  <!-- discovery -->
+  <text x="760" y="116" class="subtitle">Discovery and capability model</text>
+  <rect x="740" y="130" width="235" height="100" class="box disc"/><text x="760" y="158" class="h">skills</text><text x="760" y="184" class="t">PK skill_id · unique name</text><text x="760" y="206" class="small">shared vocabulary</text>
+  <rect x="1045" y="130" width="250" height="100" class="box disc"/><text x="1065" y="158" class="h">agent_skill_links</text><text x="1065" y="184" class="t">PK/FK agent_id + skill_id</text><text x="1065" y="206" class="small">agent ↔ skill junction</text>
+  <rect x="740" y="270" width="235" height="100" class="box disc"/><text x="760" y="298" class="h">agent_example_queries</text><text x="760" y="324" class="t">PK example_query_id · FK agent</text><text x="760" y="346" class="small">retrieval examples</text>
+  <rect x="1045" y="270" width="250" height="100" class="box disc"/><text x="1065" y="298" class="h">agent_capabilities</text><text x="1065" y="324" class="t">PK/FK agent_id + capability_id</text><text x="1065" y="346" class="small">what an agent can do</text>
+  <rect x="1365" y="270" width="220" height="100" class="box disc"/><text x="1385" y="298" class="h">actions</text><text x="1385" y="324" class="t">PK action_id · name</text><text x="1385" y="346" class="small">shared business verbs</text>
+  <rect x="1365" y="405" width="220" height="100" class="box disc"/><text x="1385" y="433" class="h">agent_capability_actions</text><text x="1385" y="459" class="t">3 FK composite PK</text><text x="1385" y="481" class="small">capability ↔ action</text>
+  <rect x="740" y="410" width="235" height="100" class="box disc"/><text x="760" y="438" class="h">agent_scopes</text><text x="760" y="464" class="t">PK/FK agent + type + position</text><text x="760" y="486" class="small">time and coverage limits</text>
+  <rect x="1045" y="410" width="250" height="100" class="box disc"/><text x="1065" y="438" class="h">agent_execution_identities</text><text x="1065" y="464" class="t">PK/FK agent_id</text><text x="1065" y="486" class="small">one optional runtime identity</text>
+  <path d="M975 180 H1045" class="edge"/><path d="M315 190 H700 V180 H740" class="edge"/><path d="M315 210 H690 V320 H740" class="edge"/><path d="M315 220 H710 V320 H1045" class="edge"/><path d="M315 240 H700 V460 H740" class="edge"/><path d="M315 250 H720 V460 H1045" class="edge"/><path d="M1295 320 H1365" class="edge"/><path d="M1295 345 H1330 V455 H1365" class="edge"/><path d="M1475 370 V405" class="edge"/>
+
+  <!-- policy -->
+  <text x="70" y="580" class="subtitle">Authorization policy model</text>
+  <rect x="50" y="600" width="270" height="110" class="box policy"/><text x="70" y="628" class="h">roles</text><text x="70" y="654" class="t">PK role_id · unique role_name</text><text x="70" y="676" class="small">shared logical caller roles</text>
+  <rect x="390" y="600" width="270" height="110" class="box policy"/><text x="410" y="628" class="h">agent_role_assignments</text><text x="410" y="654" class="t">PK/FK agent_id + role_id</text><text x="410" y="676" class="small">direct agent ↔ caller roles</text>
+  <rect x="730" y="600" width="290" height="110" class="box policy"/><text x="750" y="628" class="h">agent_policy_statements</text><text x="750" y="654" class="t">PK statement_id · FK agent_id</text><text x="750" y="676" class="small">Allow/Deny invocation or permission rule</text>
+  <path d="M320 655 H390" class="edge"/><path d="M315 260 H350 V655 H390" class="edge"/><path d="M315 270 H700 V655 H730" class="edge"/>
+  <rect x="1085" y="565" width="220" height="95" class="box policy"/><text x="1105" y="593" class="h">policy_statement_roles</text><text x="1105" y="619" class="t">statement ↔ role</text><text x="1105" y="641" class="small">caller principal match</text>
+  <rect x="1085" y="690" width="220" height="95" class="box policy"/><text x="1105" y="718" class="h">policy_statement_actions</text><text x="1105" y="744" class="t">statement ↔ policy action</text><text x="1105" y="766" class="small">requested operation match</text>
+  <rect x="1085" y="815" width="220" height="95" class="box policy"/><text x="1105" y="843" class="h">policy_statement_resources</text><text x="1105" y="869" class="t">statement ↔ resource</text><text x="1105" y="891" class="small">target resource match</text>
+  <rect x="1085" y="940" width="220" height="95" class="box policy"/><text x="1105" y="968" class="h">policy_conditions</text><text x="1105" y="994" class="t">PK condition_id · FK statement</text><text x="1105" y="1016" class="small">operator, key, expected value</text>
+  <path d="M1020 655 H1085 V612" class="edge"/><path d="M1020 655 H1050 V737 H1085" class="edge"/><path d="M1020 655 H1040 V862 H1085" class="edge"/><path d="M1020 655 H1030 V987 H1085" class="edge"/>
+  <rect x="1390" y="690" width="250" height="95" class="box policy"/><text x="1410" y="718" class="h">policy_actions</text><text x="1410" y="744" class="t">PK policy_action_id · pattern</text><text x="1410" y="766" class="small">IAM-style action pattern</text>
+  <rect x="1390" y="815" width="250" height="95" class="box policy"/><text x="1410" y="843" class="h">resources</text><text x="1410" y="869" class="t">PK resource_id · pattern</text><text x="1410" y="891" class="small">logical resource pattern</text>
+  <path d="M1305 737 H1390" class="edge"/><path d="M1305 862 H1390" class="edge"/>
+  <path d="M1305 612 H1360 V655 H320" class="edge"/>
+  <text x="50" y="1130" class="small">Relationship key: arrows point from an owning or junction table to the referenced table. `agent_skill_links`, `agent_role_assignments`, `agent_capability_actions`, and policy_statement_* are bridge tables.</text>
+  <text x="50" y="1160" class="small">Source of truth for current records: Git registry/records. Aurora stores relational projections, vectors, and immutable historical snapshots.</text>
+</svg>

@@ -1,0 +1,142 @@
+{
+  "identity": {
+    "id": "risk-counterparty-rating",
+    "name": "Risk Counterparty Rating",
+    "version": "v1",
+    "owner": "enterprise-counterparty-risk"
+  },
+  "discovery": {
+    "description": "Assigns indicative synthetic internal credit ratings to trading counterparties such as banks, funds, and brokers using a fixed counterparty rating model, and explains the factors. Covers trading counterparties rather than lending borrowers. Does not approve credit, calculate exposure, or rate corporate loan applicants.",
+    "skills": [
+      "trading counterparty internal rating",
+      "counterparty rating factor explanation",
+      "rating watch flagging"
+    ],
+    "example_queries": [
+      "What internal rating would this hedge fund counterparty receive?",
+      "Explain why this broker's counterparty rating fell a notch."
+    ],
+    "capabilities": [
+      {
+        "id": "risk-counterparty-rating.cap-1",
+        "statement": "assigns indicative internal credit ratings to trading counterparties (banks, funds, brokers) with a fixed model and explains the factors",
+        "kind": "action",
+        "actions": [
+          "assess",
+          "explain"
+        ],
+        "object": "indicative internal credit ratings to trading counterparties (banks, funds, brokers) with a fixed model and explains the factors",
+        "conflict": null
+      },
+      {
+        "id": "risk-counterparty-rating.cap-2",
+        "statement": "flags rating watch",
+        "kind": "action",
+        "actions": [
+          "assess"
+        ],
+        "object": "rating watch",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "counterparty financial and trading-relationship data",
+    "output_format": "indicative rating with factor contributions and any watch flag",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "indicative internal ratings for trading counterparties",
+        "rating watch"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-credit-officer"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_RISK_COUNTERPARTY_RATING",
+      "owner": "enterprise-counterparty-risk",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-credit-officer"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/risk-counterparty-rating",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "credit-risk:Calculate",
+            "credit-risk:Assess",
+            "credit-risk:Explain"
+          ],
+          "Resource": [
+            "dtcc:credit-risk:counterparty-ratings/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

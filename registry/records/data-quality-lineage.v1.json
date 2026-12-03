@@ -1,0 +1,142 @@
+{
+  "identity": {
+    "id": "data-quality-lineage",
+    "name": "Data Quality Lineage",
+    "version": "v1",
+    "owner": "enterprise-data-governance"
+  },
+  "discovery": {
+    "description": "Investigates supplied synthetic financial data pipeline metadata and quality-check outputs. Traces a reported field to its source, transformations, timestamp, and dataset grain; diagnoses missing rows, duplicate identifiers, broken joins, and stale feeds. Does not replace a data vendor, retrieve missing market values, fix production pipelines, or certify control effectiveness.",
+    "skills": [
+      "financial data lineage tracing",
+      "join grain and duplicate diagnosis",
+      "data freshness and completeness checks"
+    ],
+    "example_queries": [
+      "Trace this reported exposure column back to its source tables.",
+      "Why did the security join multiply the number of price rows?"
+    ],
+    "capabilities": [
+      {
+        "id": "data-quality-lineage.cap-1",
+        "statement": "traces a reported field to its source tables, transformations, timestamps, and dataset grain",
+        "kind": "action",
+        "actions": [
+          "investigate"
+        ],
+        "object": "a reported field to its source tables, transformations, timestamps, and dataset grain",
+        "conflict": null
+      },
+      {
+        "id": "data-quality-lineage.cap-2",
+        "statement": "diagnoses missing rows, duplicate identifiers, broken joins, and stale feeds from quality-check outputs",
+        "kind": "action",
+        "actions": [
+          "investigate"
+        ],
+        "object": "missing rows, duplicate identifiers, broken joins, and stale feeds from quality-check outputs",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "pipeline metadata, quality-check results, and the field or dataset in question",
+    "output_format": "a lineage path and a diagnosis of the likely data issue with supporting evidence",
+    "scope": {
+      "time": [
+        "historical",
+        "current"
+      ],
+      "covers": [
+        "field lineage through pipeline metadata",
+        "missing rows, duplicates, broken joins, stale feeds"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-data-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_DATA_QUALITY_LINEAGE",
+      "owner": "enterprise-data-governance",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-data-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/data-quality-lineage",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "mktdata:Investigate",
+            "mktdata:Assess",
+            "mktdata:Explain"
+          ],
+          "Resource": [
+            "dtcc:mktdata:pipeline-metadata/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

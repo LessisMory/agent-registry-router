@@ -1,0 +1,174 @@
+{
+  "identity": {
+    "id": "bs-option-pricer",
+    "version": "v1",
+    "owner": "capstone-margin-agents",
+    "kind": "mcp_tool",
+    "name": "Black-Scholes Option Pricer"
+  },
+  "discovery": {
+    "description": "Prices a European call or put with the Black-Scholes-Merton model and returns price and Greeks (delta, gamma, vega, theta, rho).",
+    "skills": [
+      "option pricing",
+      "greeks",
+      "derivatives math"
+    ],
+    "example_queries": [
+      "What is a 3-month at-the-money call worth if vol is 25%?",
+      "Give me the delta and gamma of a put with strike 95",
+      "Price a European option"
+    ]
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": "2026-12-03"
+  },
+  "access": {
+    "roles": [
+      "*"
+    ],
+    "data_class": "public",
+    "access_level": "public",
+    "risk_tier": "low",
+    "data_class_note": "pure computation; reads and returns no stored data"
+  },
+  "binding": {
+    "protocol": "mcp",
+    "adapter": "mcp-streamable-http",
+    "schema": "v1",
+    "entrypoint": "samples/options_risk_agent/mcp_lambda/deploy_mcp_lambda.py",
+    "platform": "AWS Lambda Function URL (HTTPS), us-east-2; local FastMCP server also available",
+    "tool_name": "price_option",
+    "input_schema": {
+      "properties": {
+        "option_type": {
+          "enum": [
+            "call",
+            "put"
+          ],
+          "title": "Option Type",
+          "type": "string"
+        },
+        "spot": {
+          "title": "Spot",
+          "type": "number"
+        },
+        "strike": {
+          "title": "Strike",
+          "type": "number"
+        },
+        "years_to_expiry": {
+          "title": "Years To Expiry",
+          "type": "number"
+        },
+        "rate": {
+          "title": "Rate",
+          "type": "number"
+        },
+        "volatility": {
+          "title": "Volatility",
+          "type": "number"
+        },
+        "dividend_yield": {
+          "default": 0.0,
+          "title": "Dividend Yield",
+          "type": "number"
+        }
+      },
+      "required": [
+        "option_type",
+        "spot",
+        "strike",
+        "years_to_expiry",
+        "rate",
+        "volatility"
+      ],
+      "title": "price_optionArguments",
+      "type": "object"
+    },
+    "output_schema": {
+      "description": "Output schema -- published in the registry record so callers know what comes back.",
+      "properties": {
+        "option_type": {
+          "title": "Option Type",
+          "type": "string"
+        },
+        "price": {
+          "title": "Price",
+          "type": "number"
+        },
+        "delta": {
+          "title": "Delta",
+          "type": "number"
+        },
+        "gamma": {
+          "title": "Gamma",
+          "type": "number"
+        },
+        "vega_per_1pct_vol": {
+          "title": "Vega Per 1Pct Vol",
+          "type": "number"
+        },
+        "theta_per_day": {
+          "title": "Theta Per Day",
+          "type": "number"
+        },
+        "rho_per_1pct_rate": {
+          "title": "Rho Per 1Pct Rate",
+          "type": "number"
+        },
+        "d1": {
+          "title": "D1",
+          "type": "number"
+        },
+        "d2": {
+          "title": "D2",
+          "type": "number"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        }
+      },
+      "required": [
+        "option_type",
+        "price",
+        "delta",
+        "gamma",
+        "vega_per_1pct_vol",
+        "theta_per_day",
+        "rho_per_1pct_rate",
+        "d1",
+        "d2",
+        "model"
+      ],
+      "title": "OptionResult",
+      "type": "object"
+    },
+    "engine": "aws-lambda (stateless MCP, python3.12)",
+    "endpoint": "https://example-pricer.lambda-url.us-east-2.on.aws/mcp",
+    "auth": {
+      "type": "api-key",
+      "header": "x-api-key",
+      "secret_location": "Lambda env MCP_API_KEY; local copy in samples/options_risk_agent/mcp_lambda/mcp_deploy_state.json (gitignored)"
+    },
+    "input_modes": [
+      "application/json"
+    ],
+    "output_modes": [
+      "application/json"
+    ],
+    "local_endpoint": "http://127.0.0.1:8000/mcp",
+    "transport": [
+      "streamable-http (stateless, JSON responses)",
+      "stdio (local)"
+    ]
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": [
+      "mcp>=1.27,<2",
+      "pydantic>=2"
+    ]
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "identity": {
+    "id": "risk-gross-exposure",
+    "name": "Risk Gross Exposure",
+    "version": "v1",
+    "owner": "enterprise-counterparty-risk"
+  },
+  "discovery": {
+    "description": "Aggregates synthetic end-of-day trade-level positive replacement values by counterparty, legal entity, or product before enforceable netting and collateral. Reports gross current credit exposure with trade-level attribution. Supports closing snapshots only. Cannot calculate net exposure, potential future exposure, intraday changes, or authorize trades.",
+    "skills": [
+      "end-of-day gross current exposure aggregation",
+      "positive replacement value attribution",
+      "pre-netting counterparty exposure"
+    ],
+    "example_queries": [
+      "Calculate gross current exposure from yesterday's positive trade values.",
+      "Break down pre-collateral exposure by derivatives product."
+    ],
+    "capabilities": [
+      {
+        "id": "risk-gross-exposure.cap-1",
+        "statement": "aggregates trade-level positive replacement values by counterparty, legal entity, or product before enforceable netting and collateral, with trade-level attribution",
+        "kind": "action",
+        "actions": [
+          "calculate"
+        ],
+        "object": "trade-level positive replacement values by counterparty, legal entity, or product before enforceable netting and collateral, with trade-level attribution",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "a closing trade snapshot and the grouping level",
+    "output_format": "gross exposure totals with attribution to trades",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "end-of-day positive replacement values by counterparty/entity/product before netting and collateral"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-risk-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_RISK_GROSS_EXPOSURE",
+      "owner": "enterprise-counterparty-risk",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-risk-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/risk-gross-exposure",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "credit-risk:Calculate",
+            "credit-risk:List"
+          ],
+          "Resource": [
+            "dtcc:credit-risk:trade-marks/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

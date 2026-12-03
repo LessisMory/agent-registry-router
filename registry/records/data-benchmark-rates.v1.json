@@ -1,0 +1,141 @@
+{
+  "identity": {
+    "id": "data-benchmark-rates",
+    "name": "Data Benchmark Rates",
+    "version": "v1",
+    "owner": "enterprise-market-data"
+  },
+  "discovery": {
+    "description": "Retrieves synthetic published reference interest rates such as overnight and term benchmark rates, by tenor and fixing date, and compounds them over a stated period. Does not provide bond prices, FX rates, or forecasts.",
+    "skills": [
+      "reference rate retrieval",
+      "benchmark rate compounding",
+      "tenor fixing history"
+    ],
+    "example_queries": [
+      "What was the overnight benchmark rate fixing on the fifth?",
+      "Compound the overnight rate across the last interest period."
+    ],
+    "capabilities": [
+      {
+        "id": "data-benchmark-rates.cap-1",
+        "statement": "retrieves published overnight and term reference interest rates by tenor and fixing date",
+        "kind": "action",
+        "actions": [
+          "retrieve"
+        ],
+        "object": "published overnight and term reference interest rates by tenor and fixing date",
+        "conflict": null
+      },
+      {
+        "id": "data-benchmark-rates.cap-2",
+        "statement": "compounds them over a stated period",
+        "kind": "action",
+        "actions": [
+          "calculate"
+        ],
+        "object": "them over a stated period",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "rate name, tenor, and a fixing date or interest period",
+    "output_format": "rate fixings, or compounded rate and accrual factor for the period",
+    "scope": {
+      "time": [
+        "historical"
+      ],
+      "covers": [
+        "overnight and term reference rate fixings",
+        "compounding over an interest period"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-data-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_DATA_BENCHMARK_RATES",
+      "owner": "enterprise-market-data",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-data-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/data-benchmark-rates",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "mktdata:Retrieve",
+            "mktdata:List",
+            "mktdata:Calculate"
+          ],
+          "Resource": [
+            "dtcc:mktdata:reference-rate-fixings/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "identity": {
+    "id": "data-security-reference",
+    "name": "Data Security Reference",
+    "version": "v1",
+    "owner": "enterprise-financial-data"
+  },
+  "discovery": {
+    "description": "Resolves synthetic security and issuer identifiers across ticker, ISIN, CUSIP, and LEI using effective-dated reference records. Distinguishes share classes, exchanges, and issuer versus instrument grain; supports point-in-time mappings and entity hierarchies. Does not provide prices, calculate corporate action entitlements, or supply borrower credit grades.",
+    "skills": [
+      "point-in-time identifier resolution",
+      "issuer and security hierarchy lookup",
+      "share class disambiguation"
+    ],
+    "example_queries": [
+      "Find the ISIN for this ticker on a specified exchange and date.",
+      "Which legal entity issued this security?"
+    ],
+    "capabilities": [
+      {
+        "id": "data-security-reference.cap-1",
+        "statement": "maps between ticker, ISIN, CUSIP, and LEI",
+        "kind": "action",
+        "actions": [
+          "map"
+        ],
+        "object": "between ticker, ISIN, CUSIP, and LEI",
+        "conflict": null
+      },
+      {
+        "id": "data-security-reference.cap-2",
+        "statement": "distinguishes share classes, exchanges, and issuer versus instrument grain",
+        "kind": "action",
+        "actions": [
+          "map"
+        ],
+        "object": "share classes, exchanges, and issuer versus instrument grain",
+        "conflict": null
+      },
+      {
+        "id": "data-security-reference.cap-3",
+        "statement": "supports point-in-time mappings and entity hierarchies",
+        "kind": "action",
+        "actions": [
+          "map"
+        ],
+        "object": "point-in-time mappings and entity hierarchies",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "one identifier, and optionally an exchange and an as-of date",
+    "output_format": "the matching identifiers, issuer entity, and hierarchy as of the stated date",
+    "scope": {
+      "time": [
+        "historical",
+        "current"
+      ],
+      "covers": [
+        "ticker/ISIN/CUSIP/LEI mapping",
+        "share classes and exchanges",
+        "point-in-time issuer hierarchy"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-data-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_DATA_SECURITY_REFERENCE",
+      "owner": "enterprise-financial-data",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-data-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/data-security-reference",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "mktdata:Retrieve",
+            "mktdata:Map",
+            "mktdata:List"
+          ],
+          "Resource": [
+            "dtcc:mktdata:security-master/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "identity": {
+    "id": "data-fx-rates",
+    "name": "Data FX Rates",
+    "version": "v1",
+    "owner": "enterprise-market-data"
+  },
+  "discovery": {
+    "description": "Retrieves synthetic foreign exchange spot rates and official daily fixing rates for currency pairs, current or by past date, and converts supplied amounts. Does not provide forward points, equity prices, or execute currency trades.",
+    "skills": [
+      "FX spot and fixing retrieval",
+      "historical currency rate lookup",
+      "amount currency conversion"
+    ],
+    "example_queries": [
+      "What was the official EUR/USD fixing on the last business day of June?",
+      "Convert this yen amount to dollars at today's spot rate."
+    ],
+    "capabilities": [
+      {
+        "id": "data-fx-rates.cap-1",
+        "statement": "retrieves FX spot rates and official daily fixing rates for currency pairs, current or by past date",
+        "kind": "action",
+        "actions": [
+          "retrieve"
+        ],
+        "object": "FX spot rates and official daily fixing rates for currency pairs, current or by past date",
+        "conflict": null
+      },
+      {
+        "id": "data-fx-rates.cap-2",
+        "statement": "converts supplied amounts",
+        "kind": "action",
+        "actions": [
+          "calculate"
+        ],
+        "object": "supplied amounts",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "a currency pair, a date or 'now', and optionally an amount to convert",
+    "output_format": "rate with source and timestamp, converted amount",
+    "scope": {
+      "time": [
+        "historical",
+        "current"
+      ],
+      "covers": [
+        "FX spot and official fixing rates",
+        "amount conversion"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-data-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_DATA_FX_RATES",
+      "owner": "enterprise-market-data",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-data-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/data-fx-rates",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "mktdata:Retrieve",
+            "mktdata:List",
+            "mktdata:Calculate"
+          ],
+          "Resource": [
+            "dtcc:mktdata:fx-rate-feed/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

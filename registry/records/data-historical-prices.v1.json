@@ -1,0 +1,143 @@
+{
+  "identity": {
+    "id": "data-historical-prices",
+    "name": "Data Historical Prices",
+    "version": "v1",
+    "owner": "enterprise-financial-data"
+  },
+  "discovery": {
+    "description": "Retrieves synthetic daily closing prices and total-return series for listed equities from an archived end-of-day dataset. Supports dated ranges, split-adjusted or unadjusted closes, dividends, and historical returns with adjustment conventions. Does not provide live quotes, order-book depth, forecasts, or audited company financial statements.",
+    "skills": [
+      "historical equity closing price retrieval",
+      "split-adjusted return calculation",
+      "daily total-return series"
+    ],
+    "example_queries": [
+      "Retrieve adjusted daily closes for a stock for the previous calendar year.",
+      "Calculate monthly returns from the archived equity price series."
+    ],
+    "capabilities": [
+      {
+        "id": "data-historical-prices.cap-1",
+        "statement": "returns daily closing prices and total-return series over dated ranges, split-adjusted or unadjusted, with dividends and stated adjustment conventions",
+        "kind": "action",
+        "actions": [
+          "retrieve"
+        ],
+        "object": "daily closing prices and total-return series over dated ranges, split-adjusted or unadjusted, with dividends and stated adjustment conventions",
+        "conflict": null
+      },
+      {
+        "id": "data-historical-prices.cap-2",
+        "statement": "calculates historical returns from those series",
+        "kind": "action",
+        "actions": [
+          "calculate"
+        ],
+        "object": "historical returns from those series",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "a security, a date range, an adjustment choice, and optionally a return frequency",
+    "output_format": "a dated price or return series with the adjustment convention stated",
+    "scope": {
+      "time": [
+        "historical"
+      ],
+      "covers": [
+        "daily equity closes",
+        "split-adjusted or unadjusted series",
+        "historical total returns"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-data-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_DATA_HISTORICAL_PRICES",
+      "owner": "enterprise-financial-data",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-data-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/data-historical-prices",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "mktdata:Retrieve",
+            "mktdata:List",
+            "mktdata:Calculate",
+            "mktdata:Compare"
+          ],
+          "Resource": [
+            "dtcc:mktdata:eod-price-archive/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

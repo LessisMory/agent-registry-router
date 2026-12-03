@@ -1,0 +1,141 @@
+{
+  "identity": {
+    "id": "ops-settlement-exceptions",
+    "name": "Ops Settlement Exceptions",
+    "version": "v1",
+    "owner": "enterprise-settlement-ops"
+  },
+  "discovery": {
+    "description": "Analyses synthetic settlement exceptions and failed or pending deliveries at the depository. Classifies the fail reason, such as insufficient securities, missing counterparty instruction, or cutoff breach, and recommends the review queue. Works on individual settlement events. Does not compare internal books with external statements, calculate penalties, or amend instructions.",
+    "skills": [
+      "settlement fail reason classification",
+      "pending delivery exception review",
+      "settlement review queue recommendation"
+    ],
+    "example_queries": [
+      "Why is this delivery versus payment still pending at the depository?",
+      "Which queue should handle a fail caused by a missed cutoff?"
+    ],
+    "capabilities": [
+      {
+        "id": "ops-settlement-exceptions.cap-1",
+        "statement": "classifies the reason for an individual failed or pending settlement at the depository (insufficient securities, missing counterparty instruction, cutoff breach and similar)",
+        "kind": "action",
+        "actions": [
+          "classify"
+        ],
+        "object": "the reason for an individual failed or pending settlement at the depository (insufficient securities, missing counterparty instruction, cutoff breach and similar)",
+        "conflict": null
+      },
+      {
+        "id": "ops-settlement-exceptions.cap-2",
+        "statement": "recommends the review queue",
+        "kind": "action",
+        "actions": [
+          "classify"
+        ],
+        "object": "the review queue",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "one settlement event or a list of unsettled deliveries with status and timestamps",
+    "output_format": "fail reason category per settlement and the recommended review queue",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "individual failed or pending settlements",
+        "fail reason and review queue"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-ops-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_OPS_SETTLEMENT_EXCEPTIONS",
+      "owner": "enterprise-settlement-ops",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-ops-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/ops-settlement-exceptions",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "settlement:Classify",
+            "settlement:Investigate",
+            "settlement:List"
+          ],
+          "Resource": [
+            "dtcc:settlement:settlement-status/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "identity": {
+    "id": "grc-regulatory-change",
+    "name": "GRC Regulatory Change",
+    "version": "v1",
+    "owner": "enterprise-compliance"
+  },
+  "discovery": {
+    "description": "Monitors a synthetic feed of new and amended financial-services rules, summarises each change, its effective date, and the business areas likely affected. Live change monitoring only. Does not maintain the obligation-to-control mapping, interpret internal policy, or give legal opinions.",
+    "skills": [
+      "regulatory change monitoring",
+      "rule amendment summary",
+      "effective date tracking"
+    ],
+    "example_queries": [
+      "What new rules were published this week that affect trade reporting?",
+      "Summarise the amendment to the custody rule and when it takes effect."
+    ],
+    "capabilities": [
+      {
+        "id": "grc-regulatory-change.cap-1",
+        "statement": "monitors a feed of new and amended financial-services rules",
+        "kind": "action",
+        "actions": [
+          "monitor"
+        ],
+        "object": "a feed of new and amended financial-services rules",
+        "conflict": null
+      },
+      {
+        "id": "grc-regulatory-change.cap-2",
+        "statement": "summarises each change, its effective date and likely affected business areas",
+        "kind": "action",
+        "actions": [
+          "explain"
+        ],
+        "object": "each change, its effective date and likely affected business areas",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "a topic, regulator, or date window",
+    "output_format": "list of changes with summary, effective date and affected areas",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "new and amended financial-services rules",
+        "effective dates and affected areas"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-grc-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_GRC_REGULATORY_CHANGE",
+      "owner": "enterprise-compliance",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-grc-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/grc-regulatory-change",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "grc:Monitor",
+            "grc:Retrieve",
+            "grc:List",
+            "grc:Explain"
+          ],
+          "Resource": [
+            "dtcc:grc:regulatory-change-feed/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

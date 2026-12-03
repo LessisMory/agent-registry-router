@@ -1,0 +1,136 @@
+{
+  "identity": {
+    "id": "risk-margin-triage",
+    "name": "Risk Margin Triage",
+    "version": "v1",
+    "owner": "enterprise-counterparty-risk"
+  },
+  "discovery": {
+    "description": "Provides procedural guidance on synthetic margin shortfalls, disputed collateral calls, concentration, and wrong-way collateral risk. Explains escalation paths and collateral investigation steps from an internal playbook. Does not calculate portfolio exposure, price collateral, submit margin calls, move funds, or approve a credit decision.",
+    "skills": [
+      "margin shortfall escalation guidance",
+      "collateral dispute triage",
+      "wrong-way collateral investigation"
+    ],
+    "example_queries": [
+      "Who should receive an escalation for an unresolved collateral dispute?",
+      "What checks are needed when a guarantor also issued the posted collateral?"
+    ],
+    "capabilities": [
+      {
+        "id": "risk-margin-triage.cap-1",
+        "statement": "covers margin shortfalls, disputed collateral calls, concentration, and wrong-way collateral risk",
+        "kind": "property",
+        "actions": [],
+        "object": "margin shortfalls, disputed collateral calls, concentration, and wrong-way collateral risk",
+        "conflict": null
+      },
+      {
+        "id": "risk-margin-triage.cap-2",
+        "statement": "explains escalation paths and collateral investigation steps",
+        "kind": "action",
+        "actions": [
+          "explain"
+        ],
+        "object": "escalation paths and collateral investigation steps",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "a description of the margin or collateral situation",
+    "output_format": "recommended checks and the escalation path from the playbook",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "playbook guidance on margin shortfalls, disputed calls, concentration, wrong-way collateral"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-risk-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_RISK_MARGIN_TRIAGE",
+      "owner": "enterprise-counterparty-risk",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-risk-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/risk-margin-triage",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "credit-risk:Explain"
+          ],
+          "Resource": [
+            "dtcc:credit-risk:margin-playbook/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "schema_version": "3.0",
+  "identity": {
+    "id": "grc-process-governance-agent",
+    "name": "GRC Process Governance Agent",
+    "version": "v1",
+    "owner": "demo-grc-team"
+  },
+  "discovery": {
+    "description": "Retrieves synthetic business process, risk, control, and policy or procedure information across GRC systems and provides cross-system governance analysis.",
+    "skills": [
+      "business process lookup",
+      "risk and control lookup",
+      "policy and procedure lookup",
+      "cross-system GRC analysis"
+    ],
+    "example_queries": [
+      "What business process handles OFAC screening?",
+      "Which risks and controls are associated with the OFAC screening process?",
+      "Show the process, risks, controls, and procedures related to OFAC screening."
+    ],
+    "capabilities": [
+      {
+        "id": "grc-process-governance-agent.cap-1",
+        "statement": "retrieves business process records from the HOPEX snapshot",
+        "kind": "action",
+        "actions": [
+          "retrieve"
+        ],
+        "object": "business process records from the HOPEX snapshot",
+        "conflict": null
+      },
+      {
+        "id": "grc-process-governance-agent.cap-2",
+        "statement": "lists the risks and controls linked to a business process from the Archer snapshot",
+        "kind": "action",
+        "actions": [
+          "list"
+        ],
+        "object": "the risks and controls linked to a business process from the Archer snapshot",
+        "conflict": null
+      },
+      {
+        "id": "grc-process-governance-agent.cap-3",
+        "statement": "retrieves policy and procedure records from the Navex snapshot",
+        "kind": "action",
+        "actions": [
+          "retrieve"
+        ],
+        "object": "policy and procedure records from the Navex snapshot",
+        "conflict": null
+      },
+      {
+        "id": "grc-process-governance-agent.cap-4",
+        "statement": "maps a business process to its risks, controls, policies and procedures across these systems",
+        "kind": "action",
+        "actions": [
+          "map"
+        ],
+        "object": "a business process to its risks, controls, policies and procedures across these systems",
+        "conflict": null
+      }
+    ],
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "business processes (HOPEX)",
+        "risks and controls (Archer)",
+        "policies and procedures (Navex)"
+      ]
+    },
+    "input_requirements": "a business process, risk, control or policy topic, for example OFAC screening",
+    "output_format": "process, risk, control and policy or procedure records with their source system"
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-grc-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "aws_iam_role",
+      "mode": "app_only",
+      "principal_ref": "ECS task role (name not stored in the record)",
+      "owner": "demo-grc-team",
+      "credentials": "short-lived, issued by AWS; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-grc-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/grc-process-governance-agent",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowGovernanceLookup",
+          "Effect": "Allow",
+          "Action": [
+            "grc:Retrieve",
+            "grc:List",
+            "grc:Map",
+            "grc:Compare"
+          ],
+          "Resource": [
+            "dtcc:grc:process-inventory/*",
+            "dtcc:grc:risk-control-register/*",
+            "dtcc:grc:policy-library/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    },
+    "human_approval_required": [],
+    "aws_enforcement": {
+      "layer": "none",
+      "note": "Reached through the shared ALB over HTTP with no caller authentication; an IAM-authenticated gateway would be needed."
+    }
+  },
+  "binding": {
+    "protocol": "http-json",
+    "adapter": "http-json",
+    "schema": "v1",
+    "endpoint": "http://grc-agent-alb.example.internal/grc/invoke"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": [
+      "boto3"
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowCurrentSsoRoleOnly",
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::${ACCT}:role/aws-reserved/sso.amazonaws.com/us-east-2/AWSReservedSSO_TeamAdminAccess_EXAMPLEHASH"
+      },
+      "Action": "sts:AssumeRole"
+    }
+  ]
+}

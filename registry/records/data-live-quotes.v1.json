@@ -1,0 +1,130 @@
+{
+  "identity": {
+    "id": "data-live-quotes",
+    "name": "Data Live Quotes",
+    "version": "v1",
+    "owner": "enterprise-market-data"
+  },
+  "discovery": {
+    "description": "Retrieves synthetic timestamped current best bid, best ask, and last-trade quotes for supported equities, including venue and feed age. Supports a current top-of-book snapshot rather than archived daily series or full order-book depth. Does not calculate credit exposure, execute orders, or retrieve private company prices.",
+    "skills": [
+      "current equity bid and ask retrieval",
+      "last trade and quote freshness",
+      "top-of-book market snapshot"
+    ],
+    "example_queries": [
+      "What is the latest best bid and offer for this equity?",
+      "Show the timestamp and venue of its most recent trade quote."
+    ],
+    "capabilities": [
+      {
+        "id": "data-live-quotes.cap-1",
+        "statement": "retrieves timestamped best bid, best ask, and last-trade quotes with venue and feed age",
+        "kind": "action",
+        "actions": [
+          "retrieve"
+        ],
+        "object": "timestamped best bid, best ask, and last-trade quotes with venue and feed age",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "a supported equity identifier",
+    "output_format": "the current bid, ask, and last trade with timestamp, venue, and feed age",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "top-of-book bid/ask/last for listed equities",
+        "venue and feed age"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-market-operator"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_DATA_LIVE_QUOTES",
+      "owner": "enterprise-market-data",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-market-operator"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/data-live-quotes",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "mktdata:Retrieve",
+            "mktdata:Monitor"
+          ],
+          "Resource": [
+            "dtcc:mktdata:quote-feed/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

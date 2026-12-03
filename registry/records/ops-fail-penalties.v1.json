@@ -1,0 +1,142 @@
+{
+  "identity": {
+    "id": "ops-fail-penalties",
+    "name": "Ops Fail Penalties",
+    "version": "v1",
+    "owner": "enterprise-settlement-ops"
+  },
+  "discovery": {
+    "description": "Calculates synthetic settlement fail penalties and buy-in exposure from failed delivery records, reference prices, and the penalty rate table. Explains how each daily penalty was computed and nets amounts by counterparty. Does not decide why a trade failed, dispute claims with counterparties, or pay penalties.",
+    "skills": [
+      "settlement fail penalty calculation",
+      "buy-in exposure estimate",
+      "penalty netting by counterparty"
+    ],
+    "example_queries": [
+      "How much penalty accrues per day on this failed bond delivery?",
+      "Net this month's fail penalties by counterparty."
+    ],
+    "capabilities": [
+      {
+        "id": "ops-fail-penalties.cap-1",
+        "statement": "calculates daily settlement fail penalties and buy-in exposure from failed delivery records, reference prices and the penalty rate table",
+        "kind": "action",
+        "actions": [
+          "calculate"
+        ],
+        "object": "daily settlement fail penalties and buy-in exposure from failed delivery records, reference prices and the penalty rate table",
+        "conflict": null
+      },
+      {
+        "id": "ops-fail-penalties.cap-2",
+        "statement": "nets amounts by counterparty",
+        "kind": "action",
+        "actions": [
+          "calculate"
+        ],
+        "object": "amounts by counterparty",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "failed delivery records, reference prices, and the applicable rate table",
+    "output_format": "daily penalty per fail with the calculation shown, buy-in exposure estimate, netted totals by counterparty",
+    "scope": {
+      "time": [
+        "historical",
+        "current"
+      ],
+      "covers": [
+        "settlement fail penalties",
+        "buy-in exposure estimates",
+        "netting by counterparty"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-ops-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_OPS_FAIL_PENALTIES",
+      "owner": "enterprise-settlement-ops",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-ops-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/ops-fail-penalties",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "settlement:Calculate",
+            "settlement:List"
+          ],
+          "Resource": [
+            "dtcc:settlement:fail-penalty-records/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "documents": [
+    {
+      "document_id": "NAVEX-OFAC-001",
+      "title": "OFAC Screening Procedure",
+      "document_type": "procedure",
+      "description": "Defines the operating procedure for sanctions screening, exception review, escalation, and evidence retention.",
+      "owner": "Financial Crimes Compliance",
+      "review_frequency": "annual",
+      "process_ids": [
+        "PROC-OFAC-01"
+      ],
+      "control_ids": [
+        "CTRL-OFAC-01",
+        "CTRL-OFAC-02"
+      ]
+    },
+    {
+      "document_id": "NAVEX-KYC-001",
+      "title": "Customer Due Diligence Procedure",
+      "document_type": "procedure",
+      "description": "Defines customer due-diligence requirements and periodic review expectations.",
+      "owner": "Client Compliance",
+      "review_frequency": "annual",
+      "process_ids": [
+        "PROC-KYC-01"
+      ],
+      "control_ids": [
+        "CTRL-KYC-01"
+      ]
+    }
+  ]
+}

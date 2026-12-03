@@ -1,0 +1,14 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "InvokeSettlementRuntimeOnly",
+      "Effect": "Allow",
+      "Action": "bedrock-agentcore:InvokeAgentRuntime",
+      "Resource": [
+        "arn:aws:bedrock-agentcore:us-east-2:${ACCT}:runtime/DTCCSettlementAgent_SettlementExceptionAssistant-PWLEnW5uwP",
+        "arn:aws:bedrock-agentcore:us-east-2:${ACCT}:runtime/DTCCSettlementAgent_SettlementExceptionAssistant-PWLEnW5uwP/runtime-endpoint/DEFAULT"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "identity": {
+    "id": "grc-regulatory-mapping",
+    "name": "GRC Regulatory Mapping",
+    "version": "v1",
+    "owner": "enterprise-compliance"
+  },
+  "discovery": {
+    "description": "Maps obligations in a curated synthetic inventory of US financial-services regulations to documented internal policies and controls. Produces traceable regulatory coverage matrices and flags unmapped obligations. Uses published inventory snapshots rather than live regulatory monitoring; cannot issue a legal compliance opinion or test whether a mapped control works.",
+    "skills": [
+      "regulatory obligation to control mapping",
+      "coverage gap identification",
+      "regulatory inventory lookup"
+    ],
+    "example_queries": [
+      "Which controls map to the retention obligations in our regulatory inventory?",
+      "Identify obligations without a linked internal policy."
+    ],
+    "capabilities": [
+      {
+        "id": "grc-regulatory-mapping.cap-1",
+        "statement": "produces traceable regulatory coverage matrices and flags unmapped obligations",
+        "kind": "action",
+        "actions": [
+          "map",
+          "assess"
+        ],
+        "object": "traceable regulatory coverage matrices and flags unmapped obligations",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "a regulation, an obligation topic, or a policy or control set",
+    "output_format": "a coverage matrix linking obligations to policies and controls, plus a list of gaps",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "regulatory obligation to policy/control coverage matrices",
+        "unmapped obligations"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-grc-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_GRC_REGULATORY_MAPPING",
+      "owner": "enterprise-compliance",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-grc-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/grc-regulatory-mapping",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "grc:Map",
+            "grc:List",
+            "grc:Assess"
+          ],
+          "Resource": [
+            "dtcc:grc:regulatory-inventory/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

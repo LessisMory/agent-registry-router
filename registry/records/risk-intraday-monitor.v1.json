@@ -1,0 +1,142 @@
+{
+  "identity": {
+    "id": "risk-intraday-monitor",
+    "name": "Risk Intraday Monitor",
+    "version": "v1",
+    "owner": "enterprise-market-risk"
+  },
+  "discovery": {
+    "description": "Monitors a synthetic timestamped intraday stream of counterparty credit exposure and limit utilization, highlighting breaches and changes since the previous market update. Reports feed age and uses already calculated current exposure values. Does not calculate end-of-day netting, retrieve long-run history, change limits, or execute hedges.",
+    "skills": [
+      "intraday exposure breach monitoring",
+      "current limit utilization alerts",
+      "market update freshness reporting"
+    ],
+    "example_queries": [
+      "Which counterparties breached credit limits in the latest update?",
+      "Report the age of the current exposure feed."
+    ],
+    "capabilities": [
+      {
+        "id": "risk-intraday-monitor.cap-1",
+        "statement": "highlights limit breaches and changes since the previous market update",
+        "kind": "action",
+        "actions": [
+          "monitor"
+        ],
+        "object": "limit breaches and changes since the previous market update",
+        "conflict": null
+      },
+      {
+        "id": "risk-intraday-monitor.cap-2",
+        "statement": "reports feed age using already calculated current exposure values",
+        "kind": "action",
+        "actions": [
+          "list"
+        ],
+        "object": "feed age using already calculated current exposure values",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "the latest intraday update, and optionally a counterparty or limit filter",
+    "output_format": "breach alerts, changes since the prior update, and feed age",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "intraday exposure and limit utilisation",
+        "breaches and changes since last update",
+        "feed age"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-market-operator"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_RISK_INTRADAY_MONITOR",
+      "owner": "enterprise-market-risk",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-market-operator"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/risk-intraday-monitor",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "credit-risk:Monitor",
+            "credit-risk:List",
+            "credit-risk:Compare"
+          ],
+          "Resource": [
+            "dtcc:credit-risk:intraday-exposure-feed/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

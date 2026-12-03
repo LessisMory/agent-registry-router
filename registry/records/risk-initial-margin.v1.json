@@ -1,0 +1,139 @@
+{
+  "identity": {
+    "id": "risk-initial-margin",
+    "name": "Risk Initial Margin",
+    "version": "v1",
+    "owner": "enterprise-collateral"
+  },
+  "discovery": {
+    "description": "Calculates synthetic initial margin requirements for cleared and uncleared derivatives portfolios using a fixed sensitivity-based model, with breakdown by risk class. Does not track margin calls, give dispute guidance, value posted collateral, or calculate credit exposure.",
+    "skills": [
+      "initial margin requirement calculation",
+      "margin breakdown by risk class",
+      "portfolio sensitivity aggregation"
+    ],
+    "example_queries": [
+      "Compute the initial margin for this uncleared swap portfolio.",
+      "Break down the margin requirement by interest rate and equity risk."
+    ],
+    "capabilities": [
+      {
+        "id": "risk-initial-margin.cap-1",
+        "statement": "calculates initial margin requirements for cleared and uncleared derivatives portfolios with a fixed sensitivity-based model",
+        "kind": "action",
+        "actions": [
+          "calculate"
+        ],
+        "object": "initial margin requirements for cleared and uncleared derivatives portfolios with a fixed sensitivity-based model",
+        "conflict": null
+      },
+      {
+        "id": "risk-initial-margin.cap-2",
+        "statement": "breaks down by risk class",
+        "kind": "action",
+        "actions": [
+          "calculate"
+        ],
+        "object": "by risk class",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "portfolio trades or sensitivities",
+    "output_format": "initial margin requirement with breakdown by risk class",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "initial margin for cleared and uncleared portfolios",
+        "breakdown by risk class"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-risk-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_RISK_INITIAL_MARGIN",
+      "owner": "enterprise-collateral",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-risk-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/risk-initial-margin",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "credit-risk:Calculate"
+          ],
+          "Resource": [
+            "dtcc:credit-risk:im-sensitivities/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

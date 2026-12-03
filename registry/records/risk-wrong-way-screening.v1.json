@@ -1,0 +1,130 @@
+{
+  "identity": {
+    "id": "risk-wrong-way-screening",
+    "name": "Risk Wrong Way Screening",
+    "version": "v1",
+    "owner": "enterprise-counterparty-risk"
+  },
+  "discovery": {
+    "description": "Screens synthetic trades and posted collateral for specific wrong-way risk, where exposure rises as the counterparty's credit quality falls, using issuer, sector, and country links. Produces a ranked list of flagged relationships with the linking evidence. Does not give escalation procedures, calculate exposure, or price collateral.",
+    "skills": [
+      "specific wrong-way risk screening",
+      "issuer and counterparty link detection",
+      "flagged relationship ranking"
+    ],
+    "example_queries": [
+      "Screen this portfolio for collateral issued by the counterparty's own group.",
+      "Which trades create wrong-way risk with sovereign counterparties?"
+    ],
+    "capabilities": [
+      {
+        "id": "risk-wrong-way-screening.cap-1",
+        "statement": "screens trades and posted collateral for specific wrong-way risk using issuer, sector and country links between exposure and counterparty",
+        "kind": "action",
+        "actions": [
+          "screen"
+        ],
+        "object": "trades and posted collateral for specific wrong-way risk using issuer, sector and country links between exposure and counterparty",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "trades and posted collateral with issuer, sector and country attributes",
+    "output_format": "ranked list of flagged relationships with the linking evidence",
+    "scope": {
+      "time": [
+        "current"
+      ],
+      "covers": [
+        "specific wrong-way risk links between exposure/collateral and counterparty"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-risk-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_RISK_WRONG_WAY_SCREENING",
+      "owner": "enterprise-counterparty-risk",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-risk-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/risk-wrong-way-screening",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "credit-risk:Screen",
+            "credit-risk:List",
+            "credit-risk:Explain"
+          ],
+          "Resource": [
+            "dtcc:credit-risk:wrong-way-links/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "InvokeCounterpartyCreditRiskAgent",
+      "Effect": "Allow",
+      "Action": "bedrock-agentcore:InvokeAgentRuntime",
+      "Resource": "arn:aws:bedrock-agentcore:us-east-2:123456789012:runtime/DTCCRiskAgent_CounterpartyCreditRiskAssistant-EXAMPLE01"
+    }
+  ]
+}

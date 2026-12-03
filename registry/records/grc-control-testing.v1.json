@@ -1,0 +1,141 @@
+{
+  "identity": {
+    "id": "grc-control-testing",
+    "name": "GRC Control Testing",
+    "version": "v1",
+    "owner": "enterprise-assurance"
+  },
+  "discovery": {
+    "description": "Tests the operating effectiveness of documented enterprise controls against supplied synthetic evidence and a stated test period. Compares approval logs, sampled transactions, and attestations to established control criteria; identifies deviations and missing evidence. Does not infer effectiveness from a control description alone, interpret new policy obligations, or close audit issues.",
+    "skills": [
+      "control operating effectiveness testing",
+      "sample evidence assessment",
+      "control exception identification"
+    ],
+    "example_queries": [
+      "Test quarterly access recertification using these signed review logs.",
+      "Do these payment samples satisfy the documented dual approval control?"
+    ],
+    "capabilities": [
+      {
+        "id": "grc-control-testing.cap-1",
+        "statement": "compares approval logs, sampled transactions, and attestations against established control criteria for a stated test period",
+        "kind": "action",
+        "actions": [
+          "compare"
+        ],
+        "object": "approval logs, sampled transactions, and attestations against established control criteria for a stated test period",
+        "conflict": null
+      },
+      {
+        "id": "grc-control-testing.cap-2",
+        "statement": "identifies deviations and missing evidence",
+        "kind": "action",
+        "actions": [
+          "assess"
+        ],
+        "object": "deviations and missing evidence",
+        "conflict": null
+      }
+    ],
+    "input_requirements": "the control definition, the test period, and the evidence samples",
+    "output_format": "a pass or fail result per sample, a list of exceptions, and evidence gaps",
+    "scope": {
+      "time": [
+        "historical"
+      ],
+      "covers": [
+        "operating effectiveness against supplied evidence samples",
+        "exceptions and evidence gaps"
+      ]
+    }
+  },
+  "lifecycle": {
+    "status": "published",
+    "review_date": null
+  },
+  "access": {
+    "roles": [
+      "demo-grc-analyst"
+    ],
+    "data_class": "synthetic"
+  },
+  "binding": {
+    "protocol": "catalog-only",
+    "adapter": "catalog-only",
+    "schema": "v1"
+  },
+  "export": {
+    "format_version": "v1",
+    "dependencies": []
+  },
+  "schema_version": "3.0",
+  "constraints": {
+    "schema": "iam-style-v1",
+    "execution_identity": {
+      "type": "agent_service_identity",
+      "mode": "app_only",
+      "principal_ref": "env:AGENT_PRINCIPAL_GRC_CONTROL_TESTING",
+      "owner": "enterprise-assurance",
+      "credentials": "short-lived, issued by the platform; never stored in the record"
+    },
+    "invocation_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowRegisteredCallerRoles",
+          "Effect": "Allow",
+          "Principal": {
+            "DtccRole": [
+              "demo-grc-analyst"
+            ]
+          },
+          "Action": "registry:InvokeAgent",
+          "Resource": "dtcc:registry:agent/grc-control-testing",
+          "Condition": {
+            "StringEquals": {
+              "dtcc:DataClass": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowCoreActions",
+          "Effect": "Allow",
+          "Action": [
+            "grc:Assess",
+            "grc:Compare",
+            "grc:List"
+          ],
+          "Resource": [
+            "dtcc:grc:control-test-evidence/*"
+          ]
+        },
+        {
+          "Sid": "DenyUnsupportedSideEffects",
+          "Effect": "Deny",
+          "Action": [
+            "*:Record",
+            "*:Prepare",
+            "*:Change",
+            "*:Delete",
+            "*:Approve",
+            "*:Execute",
+            "*:Send",
+            "*:Override",
+            "*:Grant",
+            "*:Revoke",
+            "*:Pay",
+            "*:Dispute",
+            "*:Submit"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}
